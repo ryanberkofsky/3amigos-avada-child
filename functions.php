@@ -61,6 +61,7 @@ $avada_child_modules = array(
 	'inc/schema-locations-list.php',  // ItemList JSON-LD on the "Nos Restaurants" listing page
 	'inc/acf-restaurant-fields.php',  // extra ACF fields (e.g. terrace) for the restaurant CPT
 	'inc/canonical-fix.php',          // INTERIM: undo WPML-glue urlencode of Yoast canonical (remove before prod)
+	'inc/news.php',                   // [amigos_press] recent press-mention posts (language-aware)
 );
 
 foreach ( $avada_child_modules as $module ) {
