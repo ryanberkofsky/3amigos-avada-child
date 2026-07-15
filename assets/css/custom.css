@@ -1,1 +1,117 @@
-/* Custom CSS for 3 Amigos — menus & location pages. */
+/* ============================================================
+   3 Amigos — custom CSS (Avada child)
+   ============================================================ */
+
+/* ---------- Crawlable HTML menu ([amigos_menu]) ---------- */
+.amigos-menu {
+	max-width: 860px;
+	margin: 0 auto;
+	background: #fff;
+	color: #2a2a2a;
+	padding: 2.5rem clamp(1.25rem, 4vw, 3rem);
+	border-radius: 14px;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, .18);
+}
+.amigos-menu .amigos-menu__item-price,
+.amigos-menu .amigos-menu__section-title,
+.amigos-menu .amigos-menu__item-name {
+	color: #7a1f1f;
+}
+/* Avada sets heading colors globally; keep dish/section headings on-brand
+   and legible inside the menu card regardless of the surrounding section. */
+.amigos-menu h2.amigos-menu__section-title,
+.amigos-menu h3.amigos-menu__item-name {
+	color: #7a1f1f;
+}
+.amigos-menu .amigos-menu__item-desc,
+.amigos-menu .amigos-menu__section-desc {
+	color: #2a2a2a;
+}
+.amigos-menu__intro {
+	font-size: 1.05rem;
+	font-style: italic;
+	margin-bottom: 2.5rem;
+	text-align: center;
+	opacity: .85;
+}
+.amigos-menu__section {
+	margin: 0 0 3rem;
+}
+.amigos-menu__section-title {
+	font-size: 1.9rem;
+	letter-spacing: .02em;
+	margin: 0 0 .35rem;
+	padding-bottom: .5rem;
+	border-bottom: 3px solid currentColor;
+}
+.amigos-menu__section-desc {
+	margin: 0 0 1.5rem;
+	opacity: .8;
+}
+.amigos-menu__items {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.amigos-menu__item {
+	padding: 1rem 0;
+	border-bottom: 1px dashed rgba(0, 0, 0, .12);
+}
+.amigos-menu__item:last-child {
+	border-bottom: 0;
+}
+.amigos-menu__item-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.amigos-menu__item-name {
+	font-size: 1.15rem;
+	margin: 0;
+}
+.amigos-menu__item-price {
+	font-weight: 700;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.amigos-menu__item-desc {
+	margin: .35rem 0 0;
+	opacity: .8;
+	font-size: .95rem;
+}
+.amigos-menu__item-img {
+	max-width: 120px;
+	height: auto;
+	border-radius: 8px;
+	margin-top: .6rem;
+}
+.amigos-menu__item-tags {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .4rem;
+	margin: .55rem 0 0;
+	padding: 0;
+}
+.amigos-menu__tag {
+	font-size: .72rem;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	padding: .18rem .55rem;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, .06);
+}
+.amigos-menu__tag--epice {
+	background: #e5533c;
+	color: #fff;
+}
+.amigos-menu__tag--vegetarien,
+.amigos-menu__tag--vegan {
+	background: #4f9a4f;
+	color: #fff;
+}
+.amigos-menu__tag--populaire {
+	background: #f2b705;
+	color: #3a2a00;
+}
