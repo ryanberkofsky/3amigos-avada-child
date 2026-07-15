@@ -58,6 +58,7 @@ $avada_child_modules = array(
 	'inc/acf-menu-fields.php',        // registers the Menu ACF field group
 	'inc/menu-render.php',            // [amigos_menu] shortcode: semantic HTML + JSON-LD
 	'inc/schema-restaurant.php',      // Restaurant/LocalBusiness JSON-LD on single locations
+	'inc/schema-locations-list.php',  // ItemList JSON-LD on the "Nos Restaurants" listing page
 	'inc/acf-restaurant-fields.php',  // extra ACF fields (e.g. terrace) for the restaurant CPT
 	'inc/canonical-fix.php',          // INTERIM: undo WPML-glue urlencode of Yoast canonical (remove before prod)
 );
