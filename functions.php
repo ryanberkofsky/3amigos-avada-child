@@ -1,0 +1,69 @@
+<?php
+/**
+ * Avada Child theme bootstrap — 3 Amigos Restaurants.
+ *
+ * Home for custom SEO work: Restaurant/LocalBusiness schema, the crawlable
+ * HTML menu template, and the Menu/MenuSection/MenuItem schema. Keeps the
+ * Avada parent theme upgradeable (no core files touched).
+ *
+ * @package Avada_Child
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'AVADA_CHILD_DIR', get_stylesheet_directory() );
+define( 'AVADA_CHILD_URI', get_stylesheet_directory_uri() );
+define( 'AVADA_CHILD_VERSION', '0.1.0' );
+
+/**
+ * Enqueue the parent Avada stylesheet, then the child stylesheet.
+ * Avada compiles most of its CSS separately; this keeps the standard
+ * child-theme cascade intact and gives us a place for custom CSS.
+ */
+function avada_child_enqueue_styles() {
+	wp_enqueue_style(
+		'avada-parent-style',
+		get_template_directory_uri() . '/style.css',
+		array(),
+		defined( 'AVADA_VERSION' ) ? AVADA_VERSION : null
+	);
+
+	wp_enqueue_style(
+		'avada-child-style',
+		AVADA_CHILD_URI . '/style.css',
+		array( 'avada-parent-style' ),
+		AVADA_CHILD_VERSION
+	);
+
+	// Optional custom CSS bundle (menus, location pages) if present.
+	$custom_css = AVADA_CHILD_DIR . '/assets/css/custom.css';
+	if ( file_exists( $custom_css ) ) {
+		wp_enqueue_style(
+			'avada-child-custom',
+			AVADA_CHILD_URI . '/assets/css/custom.css',
+			array( 'avada-child-style' ),
+			filemtime( $custom_css )
+		);
+	}
+}
+add_action( 'wp_enqueue_scripts', 'avada_child_enqueue_styles', 20 );
+
+/**
+ * Load feature modules. Each file is self-contained and guards its own
+ * dependencies (ACF, WPML) so a missing plugin never fatals the site.
+ */
+$avada_child_modules = array(
+	'inc/acf-menu-fields.php',        // registers the Menu ACF field group
+	'inc/menu-render.php',            // [amigos_menu] shortcode: semantic HTML + JSON-LD
+	'inc/schema-restaurant.php',      // Restaurant/LocalBusiness JSON-LD on single locations
+	'inc/acf-restaurant-fields.php',  // extra ACF fields (e.g. terrace) for the restaurant CPT
+);
+
+foreach ( $avada_child_modules as $module ) {
+	$path = AVADA_CHILD_DIR . '/' . $module;
+	if ( file_exists( $path ) ) {
+		require_once $path;
+	}
+}

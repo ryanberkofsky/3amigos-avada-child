@@ -1,0 +1,11 @@
+/*
+Theme Name:   Avada Child
+Theme URI:    https://3amigos.ca
+Description:  Avada child theme for 3 Amigos Restaurants. Holds custom SEO schema (Restaurant/LocalBusiness, Menu) and the crawlable HTML menu template. Keeps the Avada parent theme upgradeable.
+Author:       Eyecue Digital
+Template:     Avada
+Version:      0.1.0
+Text Domain:  avada-child
+*/
+
+/* Custom styles are loaded from /assets/css/*. This file only carries the theme header. */
