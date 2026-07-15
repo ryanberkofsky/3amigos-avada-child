@@ -57,11 +57,22 @@ function avada_child_canonical_url() {
 			return is_wp_error( $link ) ? '' : $link;
 		}
 	}
-	if ( is_post_type_archive() ) {
-		$url = get_post_type_archive_link( get_query_var( 'post_type' ) );
-		return $url ? $url : '';
+	if ( is_post_type_archive() || is_home() ) {
+		// Self-referential: the archive link function isn't WPML-slug-aware
+		// (returns the untranslated base slug), so use the actual request URL.
+		return avada_child_current_url();
 	}
 	return '';
+}
+
+/**
+ * Current request URL (scheme + host + path), query string stripped.
+ */
+function avada_child_current_url() {
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? wp_unslash( $_SERVER['HTTP_HOST'] ) : wp_parse_url( home_url(), PHP_URL_HOST );
+	$path = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+	$path = strtok( $path, '?' ); // drop query string
+	return ( is_ssl() ? 'https://' : 'http://' ) . $host . $path;
 }
 
 function avada_child_emit_canonical() {
