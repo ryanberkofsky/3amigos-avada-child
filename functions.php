@@ -62,6 +62,7 @@ $avada_child_modules = array(
 	'inc/acf-restaurant-fields.php',  // extra ACF fields (e.g. terrace) for the restaurant CPT
 	'inc/canonical-fix.php',          // INTERIM: undo WPML-glue urlencode of Yoast canonical (remove before prod)
 	'inc/news.php',                   // [amigos_press] recent press-mention posts (language-aware)
+	'inc/redirects.php',              // production URL 301s (EN events base-slug -> translated slug)
 );
 
 foreach ( $avada_child_modules as $module ) {
