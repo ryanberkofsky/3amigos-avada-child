@@ -76,11 +76,32 @@ function avada_child_render_menu( $atts ) {
 	// --- Build schema graph while we render the HTML. ---
 	$menu_sections_schema = array();
 
+	// Pre-compute section (name, anchor) pairs for the category jump-nav.
+	$nav = array();
+	foreach ( $sections as $section ) {
+		$n = isset( $section['section_name'] ) ? trim( $section['section_name'] ) : '';
+		if ( '' === $n ) {
+			continue;
+		}
+		$a = ! empty( $section['section_anchor'] ) ? sanitize_title( $section['section_anchor'] ) : sanitize_title( $n );
+		$nav[] = array( 'name' => $n, 'anchor' => $a );
+	}
+
 	ob_start();
 	echo '<div class="amigos-menu" itemscope itemtype="https://schema.org/Menu">';
 
 	if ( '' !== trim( $intro ) ) {
 		echo '<p class="amigos-menu__intro">' . esc_html( $intro ) . '</p>';
+	}
+
+	// Category jump-nav (helps with a long, many-section menu).
+	if ( count( $nav ) > 1 ) {
+		$nav_label = ( 'en' === $lang ) ? 'Menu categories' : 'Catégories du menu';
+		echo '<nav class="amigos-menu__nav" aria-label="' . esc_attr( $nav_label ) . '">';
+		foreach ( $nav as $n ) {
+			echo '<a class="amigos-menu__nav-link" href="#' . esc_attr( $n['anchor'] ) . '">' . esc_html( $n['name'] ) . '</a>';
+		}
+		echo '</nav>';
 	}
 
 	foreach ( $sections as $section ) {

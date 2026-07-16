@@ -4,58 +4,123 @@
 
 /* ---------- Crawlable HTML menu ([amigos_menu]) ---------- */
 .amigos-menu {
-	max-width: 860px;
+	--am-red: #a52a1f;
+	--am-red-deep: #7c1d15;
+	--am-gold: #e0a516;
+	--am-green: #3f7d45;
+	--am-ink: #2c2420;
+	--am-muted: #6a5f57;
+	--am-cream: #fdf8f0;
+	--am-line: rgba(124, 29, 21, .14);
+
+	max-width: 940px;
 	margin: 0 auto;
-	background: #fff;
-	color: #2a2a2a;
-	padding: 2.5rem clamp(1.25rem, 4vw, 3rem);
-	border-radius: 14px;
-	box-shadow: 0 10px 40px rgba(0, 0, 0, .18);
+	position: relative;
+	background: var(--am-cream);
+	color: var(--am-ink);
+	padding: clamp(1.5rem, 4vw, 3.25rem);
+	border-radius: 16px;
+	box-shadow: 0 14px 50px rgba(60, 20, 10, .20);
 }
-.amigos-menu .amigos-menu__item-price,
-.amigos-menu .amigos-menu__section-title,
-.amigos-menu .amigos-menu__item-name {
-	color: #7a1f1f;
+/* Fiesta accent stripe along the top of the card. (No overflow:hidden on the
+   card — that would break the sticky nav — so round the stripe's top corners.) */
+.amigos-menu::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 6px;
+	border-radius: 16px 16px 0 0;
+	background: linear-gradient(90deg, var(--am-green) 0 33.3%, var(--am-gold) 33.3% 66.6%, var(--am-red) 66.6% 100%);
 }
-/* Avada sets heading colors globally; keep dish/section headings on-brand
-   and legible inside the menu card regardless of the surrounding section. */
-.amigos-menu h2.amigos-menu__section-title,
-.amigos-menu h3.amigos-menu__item-name {
-	color: #7a1f1f;
-}
-.amigos-menu .amigos-menu__item-desc,
-.amigos-menu .amigos-menu__section-desc {
-	color: #2a2a2a;
-}
+
 .amigos-menu__intro {
 	font-size: 1.05rem;
 	font-style: italic;
-	margin-bottom: 2.5rem;
+	margin: .5rem 0 2rem;
 	text-align: center;
-	opacity: .85;
+	color: var(--am-muted);
 }
+
+/* ---- Category jump-nav ---- */
+.amigos-menu__nav {
+	position: sticky;
+	top: 64px; /* clear Avada's sticky header */
+	z-index: 5;
+	display: flex;
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: thin;
+	gap: .5rem;
+	margin: 0 -.5rem 2.5rem;
+	padding: .8rem .5rem;
+	background: var(--am-cream);
+	border-bottom: 1px solid var(--am-line);
+	box-shadow: 0 6px 12px -8px rgba(60, 20, 10, .35);
+}
+.amigos-menu__nav-link {
+	display: inline-block;
+	font-size: .8rem;
+	font-weight: 600;
+	line-height: 1;
+	padding: .42rem .7rem;
+	border-radius: 999px;
+	color: var(--am-red-deep);
+	background: #fff;
+	border: 1px solid var(--am-line);
+	text-decoration: none;
+	transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.amigos-menu__nav-link {
+	white-space: nowrap;
+}
+.amigos-menu__nav-link:hover,
+.amigos-menu__nav-link:focus {
+	background: var(--am-red);
+	border-color: var(--am-red);
+	color: #fff;
+}
+
+/* ---- Sections ---- */
 .amigos-menu__section {
-	margin: 0 0 3rem;
+	margin: 0 0 2.75rem;
+	scroll-margin-top: 130px; /* clear the sticky header + nav on anchor jumps */
 }
-.amigos-menu__section-title {
-	font-size: 1.9rem;
-	letter-spacing: .02em;
-	margin: 0 0 .35rem;
-	padding-bottom: .5rem;
-	border-bottom: 3px solid currentColor;
+.amigos-menu h2.amigos-menu__section-title {
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+	font-size: clamp(1.5rem, 3.5vw, 2rem);
+	font-weight: 800;
+	letter-spacing: .01em;
+	color: var(--am-red);
+	margin: 0 0 .4rem;
+	padding: 0 0 .55rem;
+	border-bottom: 2px solid var(--am-line);
+}
+.amigos-menu h2.amigos-menu__section-title::before {
+	content: "";
+	flex: 0 0 auto;
+	width: .7rem;
+	height: .7rem;
+	background: var(--am-gold);
+	transform: rotate(45deg);
 }
 .amigos-menu__section-desc {
-	margin: 0 0 1.5rem;
-	opacity: .8;
+	margin: 0 0 1.4rem;
+	color: var(--am-muted);
+	font-style: italic;
 }
+
+/* ---- Items ---- */
 .amigos-menu__items {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 .amigos-menu__item {
-	padding: 1rem 0;
-	border-bottom: 1px dashed rgba(0, 0, 0, .12);
+	padding: .95rem 0;
+	border-bottom: 1px dashed var(--am-line);
 }
 .amigos-menu__item:last-child {
 	border-bottom: 0;
@@ -66,25 +131,36 @@
 	justify-content: space-between;
 	gap: 1rem;
 }
-.amigos-menu__item-name {
-	font-size: 1.15rem;
+.amigos-menu h3.amigos-menu__item-name {
+	font-size: 1.12rem;
+	font-weight: 700;
+	color: var(--am-ink);
 	margin: 0;
 }
 .amigos-menu__item-price {
 	font-weight: 700;
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
+	color: var(--am-red);
 }
 .amigos-menu__item-desc {
-	margin: .35rem 0 0;
-	opacity: .8;
+	margin: .3rem 0 0;
+	color: var(--am-muted);
 	font-size: .95rem;
+	line-height: 1.5;
 }
 .amigos-menu__item-note {
-	margin: .35rem 0 0;
-	font-size: .8rem;
-	font-style: italic;
-	color: #8a6d1f;
+	display: inline-block;
+	margin: .45rem 0 0;
+	font-size: .74rem;
+	font-style: normal;
+	font-weight: 600;
+	letter-spacing: .01em;
+	color: var(--am-red-deep);
+	background: rgba(224, 165, 22, .16);
+	border: 1px solid rgba(224, 165, 22, .5);
+	padding: .16rem .5rem;
+	border-radius: 6px;
 }
 .amigos-menu__item-img {
 	max-width: 120px;
@@ -109,15 +185,26 @@
 	background: rgba(0, 0, 0, .06);
 }
 .amigos-menu__tag--epice {
-	background: #e5533c;
+	background: var(--am-red);
 	color: #fff;
 }
 .amigos-menu__tag--vegetarien,
 .amigos-menu__tag--vegan {
-	background: #4f9a4f;
+	background: var(--am-green);
 	color: #fff;
 }
 .amigos-menu__tag--populaire {
-	background: #f2b705;
+	background: var(--am-gold);
 	color: #3a2a00;
+}
+
+@media (max-width: 600px) {
+	.amigos-menu__nav {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+	}
+	.amigos-menu__nav::-webkit-scrollbar { display: none; }
+	.amigos-menu__nav-link { white-space: nowrap; }
 }
