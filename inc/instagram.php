@@ -26,9 +26,10 @@ function avada_child_render_instagram( $atts ) {
 	$note   = $en ? 'Placeholder — Instagram feed to be connected' : 'Aperçu — flux Instagram à connecter';
 	$cta    = $en ? 'View on Instagram' : 'Voir sur Instagram';
 
-	// Placeholder tile imagery — existing brand food/restaurant photos so the
-	// feed reads realistically. Each tile keeps a "placeholder" marker.
-	$imgs = array( 3652, 3459, 3457, 3455, 2970, 2908, 2899, 2876 );
+	// Placeholder tile imagery — real @3amigosresto post screenshots supplied
+	// for the demo so the feed reads realistically. Each tile keeps a
+	// "placeholder" marker until the live Instagram Feed Pro token is connected.
+	$imgs = array( 3681, 3683, 3685, 3687, 3689, 3691, 3693, 3695 );
 
 	ob_start();
 	echo '<section class="amigos-ig" aria-label="Instagram">';
