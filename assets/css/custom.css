@@ -3,33 +3,37 @@
    ============================================================ */
 
 /* ---------- Crawlable HTML menu ([amigos_menu]) ----------
-   Brand look reproduces the printed/PNG menus in pure CSS+text:
-   pink #D81B60 field, teal #00897B accents, white Aztec "greca"
-   step-fret dividers, Anton display headings, Poppins body.        */
+   Light reading surface (warm off-white) with dark text for AA contrast;
+   brand pink #D81B60 + teal #00897B used only as ACCENTS: category header
+   bands, Aztec "greca" step-fret dividers, teal cross bullets. Anton display
+   headings, Poppins body.                                          */
 .amigos-menu {
 	--am-pink: #d81b60;
-	--am-pink-lite: #e8437e;
 	--am-pink-deep: #b01450;
 	--am-teal: #00897b;
-	--am-teal-lite: #2bb1a2;
-	--am-gold: #ffd24d;
-	--am-white: #fff;
-	--am-soft: rgba(255, 255, 255, .82);
-	--am-line: rgba(255, 255, 255, .28);
-	--am-greca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16'%3E%3Cpath d='M0 12 h6 v-8 h6 v8 h6 v-8 h6 v8' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E");
+	--am-teal-text: #00695c; /* AA-safe teal for text on cream */
+	--am-cream: #fdf8f2;
+	--am-cream-2: #f6ecdf;
+	--am-ink: #2a2320;        /* ~13:1 on cream */
+	--am-body: #453b33;       /* ~9:1 on cream */
+	--am-muted: #6b5d52;      /* ~5.4:1 on cream */
+	--am-line: rgba(42, 35, 32, .14);
+	/* White greca (on the pink header band) and teal greca (on cream). */
+	--am-greca-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16'%3E%3Cpath d='M0 12 h6 v-8 h6 v8 h6 v-8 h6 v8' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E");
 	--am-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%2300897B' d='M6 0h4v6h6v4h-6v6H6v-6H0V6h6z'/%3E%3C/svg%3E");
 
 	max-width: 1040px;
 	margin: 0 auto;
 	position: relative;
 	font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
-	color: var(--am-white);
+	color: var(--am-body);
 	padding: clamp(1.25rem, 4vw, 3rem);
 	border-radius: 18px;
-	box-shadow: 0 18px 60px rgba(80, 8, 35, .35);
-	background:
-		repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 6px),
-		radial-gradient(130% 90% at 50% 0%, var(--am-pink-lite) 0%, var(--am-pink) 52%, var(--am-pink-deep) 100%);
+	box-shadow: 0 18px 60px rgba(80, 8, 35, .28);
+	background: var(--am-cream);
+	background-image:
+		repeating-linear-gradient(0deg, rgba(120, 70, 40, .022) 0 2px, transparent 2px 6px);
+	border-top: 5px solid var(--am-pink);
 }
 
 .amigos-menu__intro {
@@ -37,7 +41,7 @@
 	font-style: italic;
 	margin: .25rem 0 1.75rem;
 	text-align: center;
-	color: var(--am-soft);
+	color: var(--am-muted);
 }
 
 /* ---- Category jump-nav: compact sticky scrolling row ---- */
@@ -50,16 +54,17 @@
 	overflow-x: auto;
 	-webkit-overflow-scrolling: touch;
 	scrollbar-width: thin;
-	scrollbar-color: rgba(255, 255, 255, .5) transparent;
+	scrollbar-color: var(--am-pink) transparent;
 	gap: .5rem;
 	margin: 0 0 2.25rem;
-	padding: .8rem .9rem;
+	padding: .7rem .8rem;
 	border-radius: 999px;
-	background: var(--am-pink-deep);
-	box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .5);
+	background: #fff;
+	border: 1px solid var(--am-line);
+	box-shadow: 0 8px 18px -12px rgba(80, 8, 35, .45);
 }
 .amigos-menu__nav::-webkit-scrollbar { height: 6px; }
-.amigos-menu__nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .45); border-radius: 999px; }
+.amigos-menu__nav::-webkit-scrollbar-thumb { background: var(--am-pink); border-radius: 999px; }
 .amigos-menu__nav-link {
 	white-space: nowrap;
 	display: inline-block;
@@ -69,17 +74,17 @@
 	line-height: 1;
 	padding: .45rem .8rem;
 	border-radius: 999px;
-	color: var(--am-white);
-	background: rgba(255, 255, 255, .12);
-	border: 1px solid var(--am-line);
+	color: var(--am-pink-deep);
+	background: #fff;
+	border: 1px solid rgba(216, 27, 96, .4);
 	text-decoration: none;
 	transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .amigos-menu__nav-link:hover,
 .amigos-menu__nav-link:focus {
-	background: var(--am-teal);
-	border-color: var(--am-teal-lite);
-	color: var(--am-white);
+	background: var(--am-pink);
+	border-color: var(--am-pink);
+	color: #fff;
 }
 
 /* ---- Sections ---- */
@@ -87,34 +92,37 @@
 	margin: 0 0 3rem;
 	scroll-margin-top: 130px; /* clear the sticky header + nav on anchor jumps */
 }
+/* Category header = pink band with white Anton text + white greca at its base. */
 .amigos-menu h2.amigos-menu__section-title {
 	font-family: "Anton", "Arial Narrow", sans-serif !important;
 	font-weight: 400;
 	text-transform: uppercase;
 	letter-spacing: .03em;
-	font-size: clamp(1.9rem, 5vw, 3rem);
-	line-height: 1.02;
-	color: var(--am-white) !important;
+	font-size: clamp(1.6rem, 4.5vw, 2.6rem);
+	line-height: 1.05;
+	color: #fff !important;              /* 4.95:1 on the pink band */
 	text-align: center;
-	margin: 0 0 .9rem;
-	padding: 0;
-	text-shadow: 0 2px 0 var(--am-pink-deep);
+	position: relative;
+	margin: 0 0 1.5rem;
+	padding: .5em 1rem 1.15rem;
+	background: var(--am-pink);
+	border-radius: 12px 12px 0 0;
+	box-shadow: 0 6px 16px -8px rgba(176, 20, 80, .6);
 }
-/* Aztec greca step-fret divider under each section title. */
 .amigos-menu h2.amigos-menu__section-title::after {
 	content: "";
-	display: block;
-	width: min(280px, 62%);
-	height: 16px;
-	margin: .7rem auto 0;
-	background: var(--am-greca) repeat-x center / auto 16px;
-	opacity: .95;
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 14px;
+	background: var(--am-greca-white) repeat-x center / auto 14px;
 }
 .amigos-menu__section-desc {
-	margin: 0 auto 1.6rem;
+	margin: -.4rem auto 1.5rem;
 	max-width: 720px;
 	text-align: center;
-	color: var(--am-soft);
+	color: var(--am-muted);
 	font-style: italic;
 }
 
@@ -143,7 +151,7 @@
 	object-fit: cover;
 	border-radius: 12px;
 	margin: 0 0 .7rem;
-	box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6);
+	box-shadow: 0 8px 20px -12px rgba(80, 8, 35, .5);
 }
 
 .amigos-menu__item-head {
@@ -156,7 +164,7 @@
 	font-family: "Poppins", sans-serif !important;
 	font-size: 1.12rem;
 	font-weight: 700;
-	color: var(--am-white) !important;
+	color: var(--am-ink) !important;     /* ~13:1 on cream */
 	margin: 0;
 	padding-left: 1.6rem;
 	position: relative;
@@ -177,22 +185,22 @@
 	letter-spacing: .02em;
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
-	color: var(--am-gold);
+	color: var(--am-teal-text);          /* ~6.3:1 on cream */
 }
 .amigos-menu__item-desc {
 	margin: .35rem 0 0;
 	padding-left: 1.6rem;
-	color: var(--am-soft);
+	color: var(--am-body);               /* ~9:1 on cream */
 	font-size: .93rem;
 	line-height: 1.5;
 }
-/* Diet/allergen legend note — subtle italic tag (matches printed legend). */
+/* Diet/allergen legend note — subtle italic tag. */
 .amigos-menu__item-note {
 	margin: .35rem 0 0;
 	padding-left: 1.6rem;
 	font-size: .8rem;
 	font-style: italic;
-	color: rgba(255, 255, 255, .72);
+	color: var(--am-muted);              /* ~5.4:1 on cream */
 }
 
 /* Dietary keyword pills (unused for now; kept for future tagging). */
@@ -211,13 +219,13 @@
 	font-weight: 600;
 	padding: .16rem .55rem;
 	border-radius: 999px;
-	background: rgba(255, 255, 255, .18);
-	color: var(--am-white);
+	background: var(--am-cream-2);
+	color: var(--am-ink);
 }
-.amigos-menu__tag--epice { background: #ff5722; }
+.amigos-menu__tag--epice { background: #d84315; color: #fff; }
 .amigos-menu__tag--vegetarien,
-.amigos-menu__tag--vegan { background: var(--am-teal); }
-.amigos-menu__tag--populaire { background: var(--am-gold); color: #5a3d00; }
+.amigos-menu__tag--vegan { background: var(--am-teal); color: #fff; }
+.amigos-menu__tag--populaire { background: #e0a516; color: #3a2a00; }
 
 @media (max-width: 600px) {
 	.amigos-menu__nav { scrollbar-width: none; }
