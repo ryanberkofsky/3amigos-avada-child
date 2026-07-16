@@ -23,6 +23,14 @@ define( 'AVADA_CHILD_VERSION', '0.1.0' );
  * child-theme cascade intact and gives us a place for custom CSS.
  */
 function avada_child_enqueue_styles() {
+	// Brand fonts for the HTML menu: Anton (display headings) + Poppins (body).
+	wp_enqueue_style(
+		'avada-child-fonts',
+		'https://fonts.googleapis.com/css2?family=Anton&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap',
+		array(),
+		null
+	);
+
 	wp_enqueue_style(
 		'avada-parent-style',
 		get_template_directory_uri() . '/style.css',

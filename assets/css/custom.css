@@ -2,46 +2,45 @@
    3 Amigos — custom CSS (Avada child)
    ============================================================ */
 
-/* ---------- Crawlable HTML menu ([amigos_menu]) ---------- */
+/* ---------- Crawlable HTML menu ([amigos_menu]) ----------
+   Brand look reproduces the printed/PNG menus in pure CSS+text:
+   pink #D81B60 field, teal #00897B accents, white Aztec "greca"
+   step-fret dividers, Anton display headings, Poppins body.        */
 .amigos-menu {
-	--am-red: #a52a1f;
-	--am-red-deep: #7c1d15;
-	--am-gold: #e0a516;
-	--am-green: #3f7d45;
-	--am-ink: #2c2420;
-	--am-muted: #6a5f57;
-	--am-cream: #fdf8f0;
-	--am-line: rgba(124, 29, 21, .14);
+	--am-pink: #d81b60;
+	--am-pink-lite: #e8437e;
+	--am-pink-deep: #b01450;
+	--am-teal: #00897b;
+	--am-teal-lite: #2bb1a2;
+	--am-gold: #ffd24d;
+	--am-white: #fff;
+	--am-soft: rgba(255, 255, 255, .82);
+	--am-line: rgba(255, 255, 255, .28);
+	--am-greca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16'%3E%3Cpath d='M0 12 h6 v-8 h6 v8 h6 v-8 h6 v8' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E");
+	--am-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%2300897B' d='M6 0h4v6h6v4h-6v6H6v-6H0V6h6z'/%3E%3C/svg%3E");
 
-	max-width: 940px;
+	max-width: 1040px;
 	margin: 0 auto;
 	position: relative;
-	background: var(--am-cream);
-	color: var(--am-ink);
-	padding: clamp(1.5rem, 4vw, 3.25rem);
-	border-radius: 16px;
-	box-shadow: 0 14px 50px rgba(60, 20, 10, .20);
-}
-/* Fiesta accent stripe along the top of the card. (No overflow:hidden on the
-   card — that would break the sticky nav — so round the stripe's top corners.) */
-.amigos-menu::before {
-	content: "";
-	position: absolute;
-	inset: 0 0 auto 0;
-	height: 6px;
-	border-radius: 16px 16px 0 0;
-	background: linear-gradient(90deg, var(--am-green) 0 33.3%, var(--am-gold) 33.3% 66.6%, var(--am-red) 66.6% 100%);
+	font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+	color: var(--am-white);
+	padding: clamp(1.25rem, 4vw, 3rem);
+	border-radius: 18px;
+	box-shadow: 0 18px 60px rgba(80, 8, 35, .35);
+	background:
+		repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 6px),
+		radial-gradient(130% 90% at 50% 0%, var(--am-pink-lite) 0%, var(--am-pink) 52%, var(--am-pink-deep) 100%);
 }
 
 .amigos-menu__intro {
 	font-size: 1.05rem;
 	font-style: italic;
-	margin: .5rem 0 2rem;
+	margin: .25rem 0 1.75rem;
 	text-align: center;
-	color: var(--am-muted);
+	color: var(--am-soft);
 }
 
-/* ---- Category jump-nav ---- */
+/* ---- Category jump-nav: compact sticky scrolling row ---- */
 .amigos-menu__nav {
 	position: sticky;
 	top: 64px; /* clear Avada's sticky header */
@@ -51,80 +50,102 @@
 	overflow-x: auto;
 	-webkit-overflow-scrolling: touch;
 	scrollbar-width: thin;
+	scrollbar-color: rgba(255, 255, 255, .5) transparent;
 	gap: .5rem;
-	margin: 0 -.5rem 2.5rem;
-	padding: .8rem .5rem;
-	background: var(--am-cream);
-	border-bottom: 1px solid var(--am-line);
-	box-shadow: 0 6px 12px -8px rgba(60, 20, 10, .35);
+	margin: 0 0 2.25rem;
+	padding: .8rem .9rem;
+	border-radius: 999px;
+	background: var(--am-pink-deep);
+	box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .5);
 }
+.amigos-menu__nav::-webkit-scrollbar { height: 6px; }
+.amigos-menu__nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .45); border-radius: 999px; }
 .amigos-menu__nav-link {
+	white-space: nowrap;
 	display: inline-block;
-	font-size: .8rem;
+	font-family: "Poppins", sans-serif;
+	font-size: .78rem;
 	font-weight: 600;
 	line-height: 1;
-	padding: .42rem .7rem;
+	padding: .45rem .8rem;
 	border-radius: 999px;
-	color: var(--am-red-deep);
-	background: #fff;
+	color: var(--am-white);
+	background: rgba(255, 255, 255, .12);
 	border: 1px solid var(--am-line);
 	text-decoration: none;
 	transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
-.amigos-menu__nav-link {
-	white-space: nowrap;
-}
 .amigos-menu__nav-link:hover,
 .amigos-menu__nav-link:focus {
-	background: var(--am-red);
-	border-color: var(--am-red);
-	color: #fff;
+	background: var(--am-teal);
+	border-color: var(--am-teal-lite);
+	color: var(--am-white);
 }
 
 /* ---- Sections ---- */
 .amigos-menu__section {
-	margin: 0 0 2.75rem;
+	margin: 0 0 3rem;
 	scroll-margin-top: 130px; /* clear the sticky header + nav on anchor jumps */
 }
 .amigos-menu h2.amigos-menu__section-title {
-	display: flex;
-	align-items: center;
-	gap: .6rem;
-	font-size: clamp(1.5rem, 3.5vw, 2rem);
-	font-weight: 800;
-	letter-spacing: .01em;
-	color: var(--am-red);
-	margin: 0 0 .4rem;
-	padding: 0 0 .55rem;
-	border-bottom: 2px solid var(--am-line);
+	font-family: "Anton", "Arial Narrow", sans-serif !important;
+	font-weight: 400;
+	text-transform: uppercase;
+	letter-spacing: .03em;
+	font-size: clamp(1.9rem, 5vw, 3rem);
+	line-height: 1.02;
+	color: var(--am-white) !important;
+	text-align: center;
+	margin: 0 0 .9rem;
+	padding: 0;
+	text-shadow: 0 2px 0 var(--am-pink-deep);
 }
-.amigos-menu h2.amigos-menu__section-title::before {
+/* Aztec greca step-fret divider under each section title. */
+.amigos-menu h2.amigos-menu__section-title::after {
 	content: "";
-	flex: 0 0 auto;
-	width: .7rem;
-	height: .7rem;
-	background: var(--am-gold);
-	transform: rotate(45deg);
+	display: block;
+	width: min(280px, 62%);
+	height: 16px;
+	margin: .7rem auto 0;
+	background: var(--am-greca) repeat-x center / auto 16px;
+	opacity: .95;
 }
 .amigos-menu__section-desc {
-	margin: 0 0 1.4rem;
-	color: var(--am-muted);
+	margin: 0 auto 1.6rem;
+	max-width: 720px;
+	text-align: center;
+	color: var(--am-soft);
 	font-style: italic;
 }
 
-/* ---- Items ---- */
+/* ---- Items: two columns on wide screens, like the printed menu ---- */
 .amigos-menu__items {
 	list-style: none;
 	margin: 0;
 	padding: 0;
+	column-gap: 3rem;
+}
+@media (min-width: 820px) {
+	.amigos-menu__items { columns: 2; }
 }
 .amigos-menu__item {
-	padding: .95rem 0;
+	break-inside: avoid;
+	padding: .9rem 0;
 	border-bottom: 1px dashed var(--am-line);
 }
-.amigos-menu__item:last-child {
-	border-bottom: 0;
+.amigos-menu__item:last-child { border-bottom: 0; }
+
+/* Optional per-dish photo (empty for now). */
+.amigos-menu__item-img {
+	display: block;
+	width: 100%;
+	max-height: 190px;
+	object-fit: cover;
+	border-radius: 12px;
+	margin: 0 0 .7rem;
+	box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6);
 }
+
 .amigos-menu__item-head {
 	display: flex;
 	align-items: baseline;
@@ -132,79 +153,73 @@
 	gap: 1rem;
 }
 .amigos-menu h3.amigos-menu__item-name {
+	font-family: "Poppins", sans-serif !important;
 	font-size: 1.12rem;
 	font-weight: 700;
-	color: var(--am-ink);
+	color: var(--am-white) !important;
 	margin: 0;
+	padding-left: 1.6rem;
+	position: relative;
+}
+/* Teal Aztec cross bullet before each dish. */
+.amigos-menu h3.amigos-menu__item-name::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: .28em;
+	width: 15px;
+	height: 15px;
+	background: var(--am-cross) no-repeat center / contain;
 }
 .amigos-menu__item-price {
-	font-weight: 700;
+	font-family: "Anton", sans-serif;
+	font-weight: 400;
+	letter-spacing: .02em;
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
-	color: var(--am-red);
+	color: var(--am-gold);
 }
 .amigos-menu__item-desc {
-	margin: .3rem 0 0;
-	color: var(--am-muted);
-	font-size: .95rem;
+	margin: .35rem 0 0;
+	padding-left: 1.6rem;
+	color: var(--am-soft);
+	font-size: .93rem;
 	line-height: 1.5;
 }
+/* Diet/allergen legend note — subtle italic tag (matches printed legend). */
 .amigos-menu__item-note {
-	display: inline-block;
-	margin: .45rem 0 0;
-	font-size: .74rem;
-	font-style: normal;
-	font-weight: 600;
-	letter-spacing: .01em;
-	color: var(--am-red-deep);
-	background: rgba(224, 165, 22, .16);
-	border: 1px solid rgba(224, 165, 22, .5);
-	padding: .16rem .5rem;
-	border-radius: 6px;
+	margin: .35rem 0 0;
+	padding-left: 1.6rem;
+	font-size: .8rem;
+	font-style: italic;
+	color: rgba(255, 255, 255, .72);
 }
-.amigos-menu__item-img {
-	max-width: 120px;
-	height: auto;
-	border-radius: 8px;
-	margin-top: .6rem;
-}
+
+/* Dietary keyword pills (unused for now; kept for future tagging). */
 .amigos-menu__item-tags {
 	list-style: none;
 	display: flex;
 	flex-wrap: wrap;
 	gap: .4rem;
 	margin: .55rem 0 0;
-	padding: 0;
+	padding: 0 0 0 1.6rem;
 }
 .amigos-menu__tag {
-	font-size: .72rem;
+	font-size: .68rem;
 	text-transform: uppercase;
-	letter-spacing: .04em;
-	padding: .18rem .55rem;
+	letter-spacing: .05em;
+	font-weight: 600;
+	padding: .16rem .55rem;
 	border-radius: 999px;
-	background: rgba(0, 0, 0, .06);
+	background: rgba(255, 255, 255, .18);
+	color: var(--am-white);
 }
-.amigos-menu__tag--epice {
-	background: var(--am-red);
-	color: #fff;
-}
+.amigos-menu__tag--epice { background: #ff5722; }
 .amigos-menu__tag--vegetarien,
-.amigos-menu__tag--vegan {
-	background: var(--am-green);
-	color: #fff;
-}
-.amigos-menu__tag--populaire {
-	background: var(--am-gold);
-	color: #3a2a00;
-}
+.amigos-menu__tag--vegan { background: var(--am-teal); }
+.amigos-menu__tag--populaire { background: var(--am-gold); color: #5a3d00; }
 
 @media (max-width: 600px) {
-	.amigos-menu__nav {
-		flex-wrap: nowrap;
-		overflow-x: auto;
-		-webkit-overflow-scrolling: touch;
-		scrollbar-width: none;
-	}
+	.amigos-menu__nav { scrollbar-width: none; }
 	.amigos-menu__nav::-webkit-scrollbar { display: none; }
-	.amigos-menu__nav-link { white-space: nowrap; }
 }

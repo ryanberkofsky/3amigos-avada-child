@@ -134,17 +134,20 @@ function avada_child_render_menu( $atts ) {
 			$image      = ( ! empty( $item['item_image'] ) && is_array( $item['item_image'] ) ) ? $item['item_image'] : null;
 			$diet_note  = isset( $item['item_diet_note'] ) ? trim( $item['item_diet_note'] ) : '';
 
-			echo '<li class="amigos-menu__item">';
+			$has_img = ( $image && ! empty( $image['url'] ) );
+			echo '<li class="amigos-menu__item' . ( $has_img ? ' amigos-menu__item--has-img' : '' ) . '">';
+			// Optional per-dish photo, rendered above the dish (empty = nothing).
+			if ( $has_img ) {
+				$alt = ! empty( $image['alt'] ) ? $image['alt'] : $item_name;
+				echo '<img class="amigos-menu__item-img" src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+			}
+			echo '<div class="amigos-menu__item-body">';
 			echo '<div class="amigos-menu__item-head">';
 			echo '<h3 class="amigos-menu__item-name">' . esc_html( $item_name ) . '</h3>';
 			if ( '' !== $price_raw ) {
 				echo '<span class="amigos-menu__item-price">' . esc_html( $price_raw ) . '</span>';
 			}
 			echo '</div>';
-			if ( $image && ! empty( $image['url'] ) ) {
-				$alt = ! empty( $image['alt'] ) ? $image['alt'] : $item_name;
-				echo '<img class="amigos-menu__item-img" src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
-			}
 			if ( '' !== $item_desc ) {
 				echo '<p class="amigos-menu__item-desc">' . esc_html( $item_desc ) . '</p>';
 			}
@@ -160,6 +163,7 @@ function avada_child_render_menu( $atts ) {
 				}
 				echo '</ul>';
 			}
+			echo '</div>'; // .amigos-menu__item-body
 			echo '</li>';
 
 			// --- MenuItem schema ---
