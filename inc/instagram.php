@@ -26,13 +26,23 @@ function avada_child_render_instagram( $atts ) {
 	$note   = $en ? 'Placeholder — Instagram feed to be connected' : 'Aperçu — flux Instagram à connecter';
 	$cta    = $en ? 'View on Instagram' : 'Voir sur Instagram';
 
+	// Placeholder tile imagery — existing brand food/restaurant photos so the
+	// feed reads realistically. Each tile keeps a "placeholder" marker.
+	$imgs = array( 3652, 3459, 3457, 3455, 2970, 2908, 2899, 2876 );
+
 	ob_start();
 	echo '<section class="amigos-ig" aria-label="Instagram">';
 	echo '<h2 class="amigos-ig__title">' . esc_html( $follow ) . ' <a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $handle ) . '</a></h2>';
 	echo '<p class="amigos-ig__note"><span>&#9888;</span> ' . esc_html( $note ) . '</p>';
 	echo '<ul class="amigos-ig__grid">';
 	for ( $i = 0; $i < (int) $atts['count']; $i++ ) {
-		echo '<li class="amigos-ig__tile"><span class="amigos-ig__ph">PLACEHOLDER</span></li>';
+		$aid = $imgs[ $i % count( $imgs ) ];
+		$src = wp_get_attachment_image_url( $aid, 'medium_large' );
+		echo '<li class="amigos-ig__tile">';
+		if ( $src ) {
+			echo '<img src="' . esc_url( $src ) . '" alt="" loading="lazy" />';
+		}
+		echo '<span class="amigos-ig__ph">PLACEHOLDER</span></li>';
 	}
 	echo '</ul>';
 	echo '<a class="amigos-ig__cta" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $cta ) . ' &rarr;</a>';
