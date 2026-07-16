@@ -190,6 +190,8 @@
 }
 .amigos-menu__toggle {
 	position: absolute;
+	z-index: 3; /* sit above the dish-name <h3>, which otherwise covers the
+	               absolutely-positioned button and swallows real clicks/taps */
 	left: -3px;
 	top: .05em;
 	width: 22px;
