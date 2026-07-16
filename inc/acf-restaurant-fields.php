@@ -1,9 +1,10 @@
 <?php
 /**
- * Extra ACF fields for the restaurant-3-amigos CPT.
+ * ACF fields for the restaurant-3-amigos CPT — location page content.
  *
- * Adds a "terrasse" (outdoor seating) true/false used to emit an
- * amenityFeature in the Restaurant schema. Registered in code (no DB row).
+ * Registered in code (no DB row) so they're version-controlled. Per-post
+ * storage = WPML translation pairs (FR data on FR post, EN on EN post),
+ * except gallery images / terrasse_status which are language-neutral.
  *
  * @package Avada_Child
  */
@@ -21,17 +22,76 @@ function avada_child_register_restaurant_fields() {
 
 	acf_add_local_field_group(
 		array(
-			'key'    => 'group_amigos_restaurant_extra',
-			'title'  => 'Détails SEO — Succursale',
+			'key'    => 'group_amigos_location',
+			'title'  => 'Page succursale — contenu',
 			'fields' => array(
 				array(
-					'key'          => 'field_amigos_terrasse',
-					'label'        => 'Terrasse',
-					'name'         => 'terrasse',
-					'type'         => 'true_false',
-					'instructions' => 'Cette succursale a-t-elle une terrasse ? Utilisé pour le schéma (amenityFeature).',
+					'key'          => 'field_amigos_h1_descriptor',
+					'label'        => 'H1 descriptor',
+					'name'         => 'h1_descriptor',
+					'type'         => 'text',
+					'instructions' => 'Suffix after "3 Amigos [Location] — ". E.g. "Restaurant mexicain" / "Mexican Restaurant".',
+				),
+				array(
+					'key'          => 'field_amigos_intro',
+					'label'        => 'Intro paragraph',
+					'name'         => 'intro',
+					'type'         => 'textarea',
+					'rows'         => 6,
+					'instructions' => 'Unique per location (FR on the French post, EN on the English post). Blank lines start new paragraphs.',
+				),
+				array(
+					'key'          => 'field_amigos_nearby',
+					'label'        => 'Nearby areas served',
+					'name'         => 'nearby_areas',
+					'type'         => 'text',
+					'instructions' => 'Comma-separated neighbourhoods/suburbs for local SEO. E.g. "Chomedey, Sainte-Dorothée, Vimont".',
+				),
+				array(
+					'key'          => 'field_amigos_terrasse_status',
+					'label'        => 'Terrasse status',
+					'name'         => 'terrasse_status',
+					'type'         => 'select',
+					'choices'      => array(
+						'has'                => 'Has a terrasse (✓)',
+						'temporarily_closed' => 'Temporarily closed (neutral)',
+						'none'               => 'No terrasse',
+					),
+					'default_value' => 'has',
 					'ui'           => 1,
-					'default_value' => 0,
+					'instructions' => 'Drives the terrasse note AND the LocalBusiness amenityFeature. Only "Has" makes a schema claim; the others are neutral (no claim).',
+				),
+				array(
+					'key'   => 'field_amigos_photo_exterior',
+					'label' => 'Photo — exterior',
+					'name'  => 'photo_exterior',
+					'type'  => 'image',
+					'return_format' => 'array',
+					'preview_size'  => 'medium',
+				),
+				array(
+					'key'   => 'field_amigos_photo_interior',
+					'label' => 'Photo — interior',
+					'name'  => 'photo_interior',
+					'type'  => 'image',
+					'return_format' => 'array',
+					'preview_size'  => 'medium',
+				),
+				array(
+					'key'   => 'field_amigos_photo_terrasse',
+					'label' => 'Photo — terrasse',
+					'name'  => 'photo_terrasse',
+					'type'  => 'image',
+					'return_format' => 'array',
+					'preview_size'  => 'medium',
+				),
+				array(
+					'key'   => 'field_amigos_photo_signature',
+					'label' => 'Photo — signature dish',
+					'name'  => 'photo_signature',
+					'type'  => 'image',
+					'return_format' => 'array',
+					'preview_size'  => 'medium',
 				),
 			),
 			'location' => array(
@@ -44,9 +104,9 @@ function avada_child_register_restaurant_fields() {
 				),
 			),
 			'menu_order'  => 5,
-			'position'    => 'side',
+			'position'    => 'normal',
 			'active'      => true,
-			'description' => 'Extra location attributes for schema output.',
+			'description' => 'Location page content for the [amigos_location] component.',
 		)
 	);
 }

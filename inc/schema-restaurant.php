@@ -200,8 +200,9 @@ function avada_child_restaurant_schema() {
 	}
 	if ( $hours ) { $node['openingHoursSpecification'] = $hours; }
 
-	// Terrace -> amenityFeature.
-	if ( get_field( 'terrasse', $id ) ) {
+	// Terrace -> amenityFeature. Only "has" makes a claim; "temporarily_closed"
+	// and "none" stay neutral (no amenity emitted either way).
+	if ( 'has' === get_field( 'terrasse_status', $id ) ) {
 		$node['amenityFeature'] = array(
 			'@type' => 'LocationFeatureSpecification',
 			'name'  => ( 'en' === $lang ) ? 'Outdoor seating' : 'Terrasse',

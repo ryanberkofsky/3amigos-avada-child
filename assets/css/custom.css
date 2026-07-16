@@ -287,3 +287,133 @@
 	.amigos-menu__nav { scrollbar-width: none; }
 	.amigos-menu__nav::-webkit-scrollbar { display: none; }
 }
+
+/* ---------- Location page ([amigos_location]) ---------- */
+.amigos-loc {
+	--al-pink: #d81b60;
+	--al-teal: #00897b;
+	--al-teal-dark: #00695c;
+	--al-ink: #2a2320;
+	--al-body: #453b33;
+	--al-muted: #6b5d52;
+	--al-line: rgba(42, 35, 32, .14);
+	max-width: 1080px;
+	margin: 0 auto;
+	color: var(--al-body);
+	font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+}
+.amigos-loc h1.amigos-loc__title {
+	font-family: "Anton", "Arial Narrow", sans-serif !important;
+	font-weight: 400 !important;
+	text-transform: uppercase;
+	letter-spacing: .02em;
+	font-size: clamp(1.9rem, 5vw, 3.1rem);
+	line-height: 1.05;
+	color: var(--al-ink) !important;
+	margin: 0 0 1rem;
+}
+.amigos-loc__intro p {
+	font-size: 1.06rem;
+	line-height: 1.65;
+	color: var(--al-body);
+	margin: 0 0 1rem;
+}
+
+.amigos-loc__gallery {
+	list-style: none;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 1rem;
+	margin: 1.75rem 0;
+	padding: 0;
+}
+.amigos-loc__gallery img {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: 12px;
+	box-shadow: 0 10px 26px -14px rgba(80, 8, 35, .5);
+}
+
+.amigos-loc__info {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2rem;
+	align-items: start;
+	margin: 2rem 0;
+}
+@media (max-width: 780px) { .amigos-loc__info { grid-template-columns: 1fr; } }
+
+.amigos-loc__block { margin: 0 0 1.5rem; }
+.amigos-loc h2 {
+	font-family: "Poppins", sans-serif !important;
+	font-size: 1rem !important;
+	font-weight: 700 !important;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: var(--al-pink) !important;
+	margin: 0 0 .5rem !important;
+}
+.amigos-loc__address { margin: 0; line-height: 1.5; }
+.amigos-loc__terrasse {
+	display: inline-block;
+	margin: .6rem 0 0;
+	font-weight: 600;
+	color: var(--al-teal-dark);
+}
+.amigos-loc__hours {
+	border-collapse: collapse;
+	width: 100%;
+	max-width: 340px;
+}
+.amigos-loc__hours th,
+.amigos-loc__hours td {
+	text-align: left;
+	padding: .3rem 0;
+	border-bottom: 1px dashed var(--al-line);
+	font-weight: 400;
+}
+.amigos-loc__hours th { color: var(--al-ink); font-weight: 600; padding-right: 1.5rem; }
+.amigos-loc__hours td { text-align: right; font-variant-numeric: tabular-nums; }
+.amigos-loc__nearby { margin: 0; color: var(--al-muted); }
+
+.amigos-loc__map iframe {
+	display: block;
+	width: 100%;
+	border-radius: 12px;
+	box-shadow: 0 10px 26px -14px rgba(80, 8, 35, .5);
+}
+
+.amigos-loc__events {
+	margin: 2rem 0;
+	padding: 1.5rem;
+	background: rgba(0, 137, 123, .07);
+	border-left: 4px solid var(--al-teal);
+	border-radius: 8px;
+}
+.amigos-loc__events ul { list-style: none; margin: 0; padding: 0; }
+.amigos-loc__events li { padding: .4rem 0; border-bottom: 1px dashed var(--al-line); }
+.amigos-loc__events li:last-child { border-bottom: 0; }
+.amigos-loc__events a { color: var(--al-ink); text-decoration: none; font-weight: 600; }
+.amigos-loc__events a:hover { color: var(--al-teal-dark); }
+.amigos-loc__event-date { display: inline-block; color: var(--al-teal-dark); font-weight: 700; margin-right: .5rem; }
+
+.amigos-loc__cta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .75rem;
+	margin: 2rem 0 1rem;
+}
+.amigos-loc__btn {
+	display: inline-block;
+	padding: .7rem 1.4rem;
+	border-radius: 999px;
+	font-weight: 700;
+	text-decoration: none;
+	border: 2px solid var(--al-pink);
+	color: var(--al-pink);
+	transition: background .15s ease, color .15s ease;
+}
+.amigos-loc__btn:hover { background: var(--al-pink); color: #fff; }
+.amigos-loc__btn--primary { background: var(--al-pink); color: #fff; }
+.amigos-loc__btn--primary:hover { background: var(--al-teal); border-color: var(--al-teal); }

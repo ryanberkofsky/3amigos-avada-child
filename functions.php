@@ -83,6 +83,7 @@ $avada_child_modules = array(
 	'inc/canonical-fix.php',          // INTERIM: undo WPML-glue urlencode of Yoast canonical (remove before prod)
 	'inc/news.php',                   // [amigos_press] recent press-mention posts (language-aware)
 	'inc/redirects.php',              // production URL 301s (EN events base-slug -> translated slug)
+	'inc/location.php',               // [amigos_location] single-location page component
 );
 
 foreach ( $avada_child_modules as $module ) {
