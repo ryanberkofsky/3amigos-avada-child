@@ -81,13 +81,12 @@ function avada_child_render_location( $atts ) {
 	}
 	$video  = get_field( 'video_url', $id ); // oEmbed HTML when a URL is set
 	$review = ( 0 === (int) get_option( 'blog_public', 1 ) ); // staging/review only
-	if ( $shots || $video || $review ) {
+	if ( $shots || $video ) {
 		echo '<ul class="amigos-loc__gallery">';
-		// Video slot: embed when set; otherwise a "video to come" placeholder in review.
+		// Video slot: embed when a URL is set (no placeholder tile — keeps the
+		// four photo slots on a single row).
 		if ( $video ) {
 			echo '<li class="amigos-loc__video">' . $video . '</li>';
-		} elseif ( $review ) {
-			echo '<li class="amigos-loc__video amigos-loc__video--ph"><span>&#9654; ' . esc_html( $t( 'Vidéo à venir', 'Video to come' ) ) . '</span></li>';
 		}
 		foreach ( $shots as $s ) {
 			echo '<li><img src="' . esc_url( $s['url'] ) . '" alt="' . esc_attr( $s['alt'] ) . '" loading="lazy" /></li>';
