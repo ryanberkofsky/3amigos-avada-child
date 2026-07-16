@@ -93,6 +93,13 @@ function avada_child_register_restaurant_fields() {
 					'return_format' => 'array',
 					'preview_size'  => 'medium',
 				),
+				array(
+					'key'          => 'field_amigos_video_url',
+					'label'        => 'Video (YouTube / Vimeo URL)',
+					'name'         => 'video_url',
+					'type'         => 'oembed',
+					'instructions' => 'Optional. Paste a YouTube/Vimeo URL to embed a location video (e.g. interior ambiance). Leave blank for none.',
+				),
 			),
 			'location' => array(
 				array(

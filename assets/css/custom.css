@@ -334,6 +334,31 @@
 	border-radius: 12px;
 	box-shadow: 0 10px 26px -14px rgba(80, 8, 35, .5);
 }
+.amigos-loc__video { grid-column: span 1; }
+.amigos-loc__video iframe,
+.amigos-loc__video video {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	border: 0;
+	border-radius: 12px;
+	box-shadow: 0 10px 26px -14px rgba(80, 8, 35, .5);
+}
+.amigos-loc__video--ph {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 4 / 3;
+	border-radius: 12px;
+	background: repeating-linear-gradient(45deg, #ececef 0 14px, #e2e2e6 14px 28px);
+	border: 2px dashed #b4b4ba;
+}
+.amigos-loc__video--ph span {
+	font-weight: 700;
+	color: var(--al-teal-dark);
+	background: rgba(255, 255, 255, .85);
+	padding: .5rem .9rem;
+	border-radius: 999px;
+}
 
 .amigos-loc__info {
 	display: grid;
