@@ -181,8 +181,17 @@ function avada_child_render_menu( $atts ) {
 			// via CSS until the toggle is activated.
 			if ( $has_img ) {
 				$alt = ! empty( $image['alt'] ) ? $image['alt'] : $item_name;
+				// Serve a resized version, not the full-size upload (thumbnails
+				// only display ~190px tall — full photos can be several MB).
+				$img_src = $image['url'];
+				foreach ( array( 'large', 'medium_large', 'medium' ) as $sz ) {
+					if ( ! empty( $image['sizes'][ $sz ] ) ) {
+						$img_src = $image['sizes'][ $sz ];
+						break;
+					}
+				}
 				echo '<div class="amigos-menu__photo" id="' . esc_attr( $photo_id ) . '">';
-				echo '<img class="amigos-menu__item-img" src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+				echo '<img class="amigos-menu__item-img" src="' . esc_url( $img_src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
 				echo '</div>';
 			}
 
