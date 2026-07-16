@@ -102,21 +102,20 @@
 	line-height: 1.05;
 	color: #fff !important;              /* 4.95:1 on the pink band */
 	text-align: center;
-	position: relative;
-	margin: 0 0 1.5rem;
-	padding: .5em 1rem 1.15rem;
+	margin: 0 0 .55rem;
+	padding: .5em 1.1rem;
 	background: var(--am-pink);
-	border-radius: 12px 12px 0 0;
+	border-radius: 12px;
 	box-shadow: 0 6px 16px -8px rgba(176, 20, 80, .6);
 }
-.amigos-menu h2.amigos-menu__section-title::after {
-	content: "";
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	height: 14px;
-	background: var(--am-greca-white) repeat-x center / auto 14px;
+/* Real multi-colour Aztec greca divider, cropped from the printed PNG menu
+   (assets/img/greca-divider.png — a seamless 2-period tile). Decorative. */
+.amigos-menu__greca {
+	height: 46px;
+	margin: 0 0 1.5rem;
+	background: url(../img/greca-divider.png) repeat-x center;
+	background-size: auto 46px;
+	border-radius: 4px;
 }
 .amigos-menu__section-desc {
 	margin: -.4rem auto 1.5rem;

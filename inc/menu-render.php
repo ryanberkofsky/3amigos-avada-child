@@ -117,6 +117,9 @@ function avada_child_render_menu( $atts ) {
 
 		echo '<section class="amigos-menu__section" id="' . esc_attr( $anchor ) . '">';
 		echo '<h2 class="amigos-menu__section-title">' . esc_html( $name ) . '</h2>';
+		// Decorative multi-colour Aztec greca divider (image, cropped from the
+		// printed PNG menu). Purely presentational — no SEO cost.
+		echo '<div class="amigos-menu__greca" role="presentation"></div>';
 		if ( '' !== $desc ) {
 			echo '<p class="amigos-menu__section-desc">' . esc_html( $desc ) . '</p>';
 		}
