@@ -111,6 +111,7 @@ function avada_child_render_menu( $atts ) {
 			$price_num  = avada_child_menu_parse_price( $price_raw );
 			$tags       = ( ! empty( $item['item_tags'] ) && is_array( $item['item_tags'] ) ) ? $item['item_tags'] : array();
 			$image      = ( ! empty( $item['item_image'] ) && is_array( $item['item_image'] ) ) ? $item['item_image'] : null;
+			$diet_note  = isset( $item['item_diet_note'] ) ? trim( $item['item_diet_note'] ) : '';
 
 			echo '<li class="amigos-menu__item">';
 			echo '<div class="amigos-menu__item-head">';
@@ -125,6 +126,11 @@ function avada_child_render_menu( $atts ) {
 			}
 			if ( '' !== $item_desc ) {
 				echo '<p class="amigos-menu__item-desc">' . esc_html( $item_desc ) . '</p>';
+			}
+			// Customer-facing diet/allergen note — HTML only, deliberately NOT
+			// emitted as schema suitableForDiet (these are conditional notes).
+			if ( '' !== $diet_note ) {
+				echo '<p class="amigos-menu__item-note">' . esc_html( $diet_note ) . '</p>';
 			}
 			if ( $tags ) {
 				echo '<ul class="amigos-menu__item-tags">';

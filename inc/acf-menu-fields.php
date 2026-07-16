@@ -101,6 +101,13 @@ function avada_child_register_menu_fields() {
 									'wrapper'      => array( 'width' => '18' ),
 								),
 								array(
+									'key'          => 'field_amigos_item_diet_note',
+									'label'        => 'Diet / allergen note',
+									'name'         => 'item_diet_note',
+									'type'         => 'text',
+									'instructions' => 'Customer-facing note (e.g. gluten-sensitive option, may contain nuts). Shown as a note on the item — NOT a schema suitableForDiet claim.',
+								),
+								array(
 									'key'     => 'field_amigos_item_tags',
 									'label'   => 'Tags',
 									'name'    => 'item_tags',
