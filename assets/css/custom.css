@@ -155,6 +155,7 @@
 }
 
 .amigos-menu__item-head {
+	position: relative;
 	display: flex;
 	align-items: baseline;
 	justify-content: space-between;
@@ -169,8 +170,8 @@
 	padding-left: 1.6rem;
 	position: relative;
 }
-/* Teal Aztec cross bullet before each dish. */
-.amigos-menu h3.amigos-menu__item-name::before {
+/* Teal Aztec cross bullet before each dish WITHOUT a photo (decorative). */
+.amigos-menu__item:not(.amigos-menu__item--has-img) h3.amigos-menu__item-name::before {
 	content: "";
 	position: absolute;
 	left: 0;
@@ -178,6 +179,60 @@
 	width: 15px;
 	height: 15px;
 	background: var(--am-cross) no-repeat center / contain;
+}
+
+/* ---- Photo toggle (dishes WITH a photo) ---- */
+.amigos-menu__sr {
+	position: absolute !important;
+	width: 1px; height: 1px;
+	padding: 0; margin: -1px;
+	overflow: hidden; clip: rect(0 0 0 0);
+	white-space: nowrap; border: 0;
+}
+.amigos-menu__toggle {
+	position: absolute;
+	left: -3px;
+	top: .05em;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	border-radius: 6px;
+	cursor: pointer;
+	line-height: 0;
+}
+.amigos-menu__toggle:hover,
+.amigos-menu__toggle:focus-visible {
+	background: rgba(0, 137, 123, .14);
+	outline: 2px solid var(--am-teal);
+	outline-offset: 1px;
+}
+.amigos-menu__toggle-icon {
+	display: block;
+	width: 15px;
+	height: 15px;
+	margin: 3px auto 0;
+	background: var(--am-cross) no-repeat center / contain;
+	transition: transform .2s ease;
+}
+/* Cross rotates to an "x" when the photo is expanded (collapse affordance). */
+.amigos-menu__toggle[aria-expanded="true"] .amigos-menu__toggle-icon {
+	transform: rotate(45deg);
+}
+
+/* Collapsible photo panel — always in the HTML, collapsed via CSS. */
+.amigos-menu__photo {
+	max-height: 0;
+	overflow: hidden;
+	opacity: 0;
+	transition: max-height .35s ease, opacity .35s ease, margin .35s ease;
+	margin: 0 0 0 1.6rem;
+}
+.amigos-menu__photo.is-open {
+	max-height: 320px;
+	opacity: 1;
+	margin: .7rem 0 .2rem 1.6rem;
 }
 .amigos-menu__item-price {
 	font-family: "Anton", sans-serif;

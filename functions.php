@@ -45,6 +45,18 @@ function avada_child_enqueue_styles() {
 		AVADA_CHILD_VERSION
 	);
 
+	// Menu photo-toggle script (progressive enhancement).
+	$menu_js = AVADA_CHILD_DIR . '/assets/js/menu.js';
+	if ( file_exists( $menu_js ) ) {
+		wp_enqueue_script(
+			'avada-child-menu',
+			AVADA_CHILD_URI . '/assets/js/menu.js',
+			array(),
+			filemtime( $menu_js ),
+			true
+		);
+	}
+
 	// Optional custom CSS bundle (menus, location pages) if present.
 	$custom_css = AVADA_CHILD_DIR . '/assets/css/custom.css';
 	if ( file_exists( $custom_css ) ) {

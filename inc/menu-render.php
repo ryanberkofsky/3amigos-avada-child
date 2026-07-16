@@ -122,7 +122,7 @@ function avada_child_render_menu( $atts ) {
 		}
 
 		echo '<ul class="amigos-menu__items">';
-		foreach ( $items as $item ) {
+		foreach ( $items as $i => $item ) {
 			$item_name = isset( $item['item_name'] ) ? trim( $item['item_name'] ) : '';
 			if ( '' === $item_name ) {
 				continue;
@@ -134,20 +134,30 @@ function avada_child_render_menu( $atts ) {
 			$image      = ( ! empty( $item['item_image'] ) && is_array( $item['item_image'] ) ) ? $item['item_image'] : null;
 			$diet_note  = isset( $item['item_diet_note'] ) ? trim( $item['item_diet_note'] ) : '';
 
-			$has_img = ( $image && ! empty( $image['url'] ) );
+			$has_img  = ( $image && ! empty( $image['url'] ) );
+			$photo_id = 'am-photo-' . $post_id . '-' . $anchor . '-' . $i;
+
 			echo '<li class="amigos-menu__item' . ( $has_img ? ' amigos-menu__item--has-img' : '' ) . '">';
-			// Optional per-dish photo, rendered above the dish (empty = nothing).
-			if ( $has_img ) {
-				$alt = ! empty( $image['alt'] ) ? $image['alt'] : $item_name;
-				echo '<img class="amigos-menu__item-img" src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
-			}
 			echo '<div class="amigos-menu__item-body">';
 			echo '<div class="amigos-menu__item-head">';
+
+			// Photo toggle: a real accessible button, only when a photo exists.
+			// Dish name + description ALWAYS stay in the HTML; the photo is also
+			// in the HTML, just visually collapsed until expanded (never JS-injected).
+			if ( $has_img ) {
+				$toggle_label = ( 'en' === $lang ) ? 'Show photo of ' . $item_name : 'Voir la photo : ' . $item_name;
+				echo '<button type="button" class="amigos-menu__toggle" aria-expanded="false" aria-controls="' . esc_attr( $photo_id ) . '">';
+				echo '<span class="amigos-menu__toggle-icon" aria-hidden="true"></span>';
+				echo '<span class="amigos-menu__sr">' . esc_html( $toggle_label ) . '</span>';
+				echo '</button>';
+			}
+
 			echo '<h3 class="amigos-menu__item-name">' . esc_html( $item_name ) . '</h3>';
 			if ( '' !== $price_raw ) {
 				echo '<span class="amigos-menu__item-price">' . esc_html( $price_raw ) . '</span>';
 			}
-			echo '</div>';
+			echo '</div>'; // .amigos-menu__item-head
+
 			if ( '' !== $item_desc ) {
 				echo '<p class="amigos-menu__item-desc">' . esc_html( $item_desc ) . '</p>';
 			}
@@ -163,6 +173,16 @@ function avada_child_render_menu( $atts ) {
 				}
 				echo '</ul>';
 			}
+
+			// Collapsible photo panel — present in the HTML source (SEO), hidden
+			// via CSS until the toggle is activated.
+			if ( $has_img ) {
+				$alt = ! empty( $image['alt'] ) ? $image['alt'] : $item_name;
+				echo '<div class="amigos-menu__photo" id="' . esc_attr( $photo_id ) . '">';
+				echo '<img class="amigos-menu__item-img" src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+				echo '</div>';
+			}
+
 			echo '</div>'; // .amigos-menu__item-body
 			echo '</li>';
 
