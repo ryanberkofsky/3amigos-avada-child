@@ -18,6 +18,54 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_shortcode( 'amigos_menu', 'avada_child_render_menu' );
 
 /**
+ * Default photo display mode for the HTML menu.
+ *
+ *   'inline' — each dish photo is PERMANENTLY visible beside its item (print-menu style).
+ *   'toggle' — photos collapsed behind the per-dish greca-cross button (previous behaviour).
+ *
+ * Either way the dish name, description and the <img> itself are always in the
+ * HTML source, so crawlability is identical between the two modes.
+ *
+ * Ways to flip it (first match wins):
+ *   1. Shortcode attribute ....... [amigos_menu photos="toggle"]
+ *   2. URL query string .......... ?menu_photos=toggle   (handy for demoing both
+ *                                  versions to the client on the same page)
+ *   3. Filter .................... add_filter( 'avada_child_menu_photo_mode', fn() => 'toggle' );
+ *   4. This constant (define it in wp-config.php or functions.php to override).
+ */
+if ( ! defined( 'AVADA_CHILD_MENU_PHOTO_MODE' ) ) {
+	define( 'AVADA_CHILD_MENU_PHOTO_MODE', 'inline' );
+}
+
+/**
+ * Resolve the photo display mode for one render pass.
+ *
+ * @param string $att Shortcode attribute value ('' when not supplied).
+ * @return string 'inline' or 'toggle'.
+ */
+function avada_child_menu_photo_mode( $att = '' ) {
+	$allowed = array( 'inline', 'toggle' );
+	$mode    = '';
+
+	if ( in_array( $att, $allowed, true ) ) {
+		$mode = $att;
+	} elseif ( isset( $_GET['menu_photos'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display preference.
+		$q = sanitize_key( wp_unslash( $_GET['menu_photos'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( in_array( $q, $allowed, true ) ) {
+			$mode = $q;
+		}
+	}
+
+	if ( '' === $mode ) {
+		$mode = AVADA_CHILD_MENU_PHOTO_MODE;
+	}
+
+	$mode = apply_filters( 'avada_child_menu_photo_mode', $mode );
+
+	return in_array( $mode, $allowed, true ) ? $mode : 'inline';
+}
+
+/**
  * Map dietary tag -> schema.org RestrictedDiet value.
  */
 function avada_child_menu_diet_map() {
@@ -55,7 +103,17 @@ function avada_child_menu_parse_price( $raw ) {
 }
 
 function avada_child_render_menu( $atts ) {
-	$atts = shortcode_atts( array( 'id' => 0 ), $atts, 'amigos_menu' );
+	$atts = shortcode_atts(
+		array(
+			'id'     => 0,
+			'photos' => '', // 'inline' | 'toggle' — see avada_child_menu_photo_mode().
+		),
+		$atts,
+		'amigos_menu'
+	);
+
+	$photo_mode = avada_child_menu_photo_mode( sanitize_key( (string) $atts['photos'] ) );
+	$is_inline  = ( 'inline' === $photo_mode );
 
 	$post_id = $atts['id'] ? absint( $atts['id'] ) : get_the_ID();
 	if ( ! $post_id ) {
@@ -88,7 +146,7 @@ function avada_child_render_menu( $atts ) {
 	}
 
 	ob_start();
-	echo '<div class="amigos-menu" itemscope itemtype="https://schema.org/Menu">';
+	echo '<div class="amigos-menu amigos-menu--photos-' . esc_attr( $photo_mode ) . '" itemscope itemtype="https://schema.org/Menu">';
 
 	if ( '' !== trim( $intro ) ) {
 		echo '<p class="amigos-menu__intro">' . esc_html( $intro ) . '</p>';
@@ -140,14 +198,55 @@ function avada_child_render_menu( $atts ) {
 			$has_img  = ( $image && ! empty( $image['url'] ) );
 			$photo_id = 'am-photo-' . $post_id . '-' . $anchor . '-' . $i;
 
+			// Photo markup is identical in both modes (same <img>, same source
+			// position within the item) — only where the wrapper sits and how
+			// CSS presents it changes.
+			$photo_html = '';
+			if ( $has_img ) {
+				// Per-language alt text. WPML keeps a duplicate attachment per
+				// language, so on the EN menu ACF normally hands us the EN
+				// attachment and its own (English) alt — nothing to do. But the
+				// FR original also carries the English string in _amigos_alt_en,
+				// as a safety net for when the ID is NOT remapped (a dish whose
+				// image has no EN duplicate yet). Order: EN override, then the
+				// attachment's own alt, then the dish name.
+				$att_id = ! empty( $image['ID'] ) ? (int) $image['ID'] : 0;
+				$alt    = '';
+				if ( $att_id && 'en' === $lang ) {
+					$alt = trim( (string) get_post_meta( $att_id, '_amigos_alt_en', true ) );
+				}
+				if ( '' === $alt ) {
+					$alt = ! empty( $image['alt'] ) ? $image['alt'] : $item_name;
+				}
+				// The U EATS dish shots are cut-out plates on a transparent
+				// background; a normal photo is a rectangle that wants a frame.
+				// PNG => cut-out (float it on the paper), anything else => photo.
+				$mime      = ! empty( $image['mime_type'] ) ? $image['mime_type'] : '';
+				$is_cutout = ( 'image/png' === $mime )
+					|| ( '' === $mime && preg_match( '/\.png$/i', (string) $image['url'] ) );
+				// Serve a resized version, not the full-size upload (photos
+				// display small — full uploads can be several MB).
+				$img_src = $image['url'];
+				foreach ( array( 'medium_large', 'large', 'medium' ) as $sz ) {
+					if ( ! empty( $image['sizes'][ $sz ] ) ) {
+						$img_src = $image['sizes'][ $sz ];
+						break;
+					}
+				}
+				$img_class   = 'amigos-menu__item-img' . ( $is_cutout ? ' amigos-menu__item-img--cutout' : '' );
+				$photo_html  = '<div class="amigos-menu__photo" id="' . esc_attr( $photo_id ) . '">';
+				$photo_html .= '<img class="' . esc_attr( $img_class ) . '" src="' . esc_url( $img_src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+				$photo_html .= '</div>';
+			}
+
 			echo '<li class="amigos-menu__item' . ( $has_img ? ' amigos-menu__item--has-img' : '' ) . '">';
 			echo '<div class="amigos-menu__item-body">';
 			echo '<div class="amigos-menu__item-head">';
 
-			// Photo toggle: a real accessible button, only when a photo exists.
+			// Photo toggle: a real accessible button, only in toggle mode.
 			// Dish name + description ALWAYS stay in the HTML; the photo is also
 			// in the HTML, just visually collapsed until expanded (never JS-injected).
-			if ( $has_img ) {
+			if ( $has_img && ! $is_inline ) {
 				$toggle_label = ( 'en' === $lang ) ? 'Show photo of ' . $item_name : 'Voir la photo : ' . $item_name;
 				echo '<button type="button" class="amigos-menu__toggle" aria-expanded="false" aria-controls="' . esc_attr( $photo_id ) . '">';
 				echo '<span class="amigos-menu__toggle-icon" aria-hidden="true"></span>';
@@ -177,25 +276,20 @@ function avada_child_render_menu( $atts ) {
 				echo '</ul>';
 			}
 
-			// Collapsible photo panel — present in the HTML source (SEO), hidden
-			// via CSS until the toggle is activated.
-			if ( $has_img ) {
-				$alt = ! empty( $image['alt'] ) ? $image['alt'] : $item_name;
-				// Serve a resized version, not the full-size upload (thumbnails
-				// only display ~190px tall — full photos can be several MB).
-				$img_src = $image['url'];
-				foreach ( array( 'large', 'medium_large', 'medium' ) as $sz ) {
-					if ( ! empty( $image['sizes'][ $sz ] ) ) {
-						$img_src = $image['sizes'][ $sz ];
-						break;
-					}
-				}
-				echo '<div class="amigos-menu__photo" id="' . esc_attr( $photo_id ) . '">';
-				echo '<img class="amigos-menu__item-img" src="' . esc_url( $img_src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
-				echo '</div>';
+			// Toggle mode: collapsible photo panel inside the text body — present
+			// in the HTML source (SEO), hidden via CSS until the toggle fires.
+			if ( $has_img && ! $is_inline ) {
+				echo $photo_html; // phpcs:ignore WordPress.Security.EscapingOutput -- built with esc_url/esc_attr above.
 			}
 
 			echo '</div>'; // .amigos-menu__item-body
+
+			// Inline mode: the photo is a permanently-visible sibling column
+			// beside the text, so the dish text keeps its own full-width block.
+			if ( $has_img && $is_inline ) {
+				echo $photo_html; // phpcs:ignore WordPress.Security.EscapingOutput -- built with esc_url/esc_attr above.
+			}
+
 			echo '</li>';
 
 			// --- MenuItem schema ---

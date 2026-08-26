@@ -142,10 +142,14 @@
 }
 .amigos-menu__item:last-child { border-bottom: 0; }
 
-/* Optional per-dish photo (empty for now). */
+/* Per-dish photo, shared base (both photo modes).
+   aspect-ratio reserves the box BEFORE the file loads — without it the <img>
+   is 0px tall and loading="lazy" never fires inside the collapsed toggle
+   panel, so the photo stays blank forever after the first expand. */
 .amigos-menu__item-img {
 	display: block;
 	width: 100%;
+	aspect-ratio: 3 / 2;
 	max-height: 190px;
 	object-fit: cover;
 	border-radius: 12px;
@@ -169,8 +173,9 @@
 	padding-left: 1.6rem;
 	position: relative;
 }
-/* Teal Aztec cross bullet before each dish WITHOUT a photo (decorative). */
-.amigos-menu__item:not(.amigos-menu__item--has-img) h3.amigos-menu__item-name::before {
+/* Teal Aztec cross bullet before each dish (decorative). In toggle mode the
+   photo button takes over this slot on dishes that have a photo. */
+.amigos-menu h3.amigos-menu__item-name::before {
 	content: "";
 	position: absolute;
 	left: 0;
@@ -178,6 +183,9 @@
 	width: 15px;
 	height: 15px;
 	background: var(--am-cross) no-repeat center / contain;
+}
+.amigos-menu--photos-toggle .amigos-menu__item--has-img h3.amigos-menu__item-name::before {
+	content: none;
 }
 
 /* ---- Photo toggle (dishes WITH a photo) ---- */
@@ -222,18 +230,74 @@
 	transform: rotate(45deg);
 }
 
-/* Collapsible photo panel — always in the HTML, collapsed via CSS. */
-.amigos-menu__photo {
+/* Collapsible photo panel (TOGGLE MODE) — always in the HTML, collapsed via CSS. */
+.amigos-menu--photos-toggle .amigos-menu__photo {
 	max-height: 0;
 	overflow: hidden;
 	opacity: 0;
 	transition: max-height .35s ease, opacity .35s ease, margin .35s ease;
 	margin: 0 0 0 1.6rem;
 }
-.amigos-menu__photo.is-open {
+.amigos-menu--photos-toggle .amigos-menu__photo.is-open {
 	max-height: 320px;
 	opacity: 1;
 	margin: .7rem 0 .2rem 1.6rem;
+}
+
+/* ---- Always-visible photos (INLINE MODE) ----
+   Print-menu treatment: a small squared-off photo "pasted" beside the dish
+   text in a white paper frame. Text stays the primary element — the photo
+   never becomes a card, tile or shopping thumbnail. */
+.amigos-menu--photos-inline .amigos-menu__item--has-img {
+	display: flex;
+	align-items: flex-start;
+	gap: clamp(.75rem, 2vw, 1.1rem);
+}
+.amigos-menu--photos-inline .amigos-menu__item--has-img .amigos-menu__item-body {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.amigos-menu--photos-inline .amigos-menu__photo {
+	flex: 0 0 auto;
+	width: clamp(82px, 21vw, 112px);
+	margin: .2rem 0 0;
+}
+.amigos-menu--photos-inline .amigos-menu__photo .amigos-menu__item-img {
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	max-height: none;
+	margin: 0;
+	padding: 4px;                 /* white paper border, like a pasted-in photo */
+	background: #fff;
+	border: 1px solid var(--am-line);
+	border-radius: 10px;
+	box-shadow: 0 6px 14px -10px rgba(80, 8, 35, .55);
+}
+
+/* ---- Cut-out dish shots (transparent-background PNGs) ----
+   The U EATS plates are cut out on transparency, so a white card + border
+   would draw a rectangle around nothing. Drop the frame and let the plate sit
+   directly on the cream paper; drop-shadow (unlike box-shadow) follows the
+   plate's silhouette. object-fit: contain so the plate is never cropped. */
+.amigos-menu__item-img--cutout {
+	object-fit: contain;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	filter: drop-shadow(0 6px 9px rgba(80, 8, 35, .3));
+}
+.amigos-menu--photos-inline .amigos-menu__photo .amigos-menu__item-img--cutout {
+	padding: 0;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	/* Cut-outs carry their own whitespace, so run them slightly larger than a
+	   framed photo to keep the optical size consistent down the column. */
+	width: 112%;
+	max-width: none;
+	margin: -4px 0 0 -6%;
 }
 .amigos-menu__item-price {
 	font-family: "Anton", sans-serif;
