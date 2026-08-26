@@ -210,16 +210,65 @@ function avada_child_render_location( $atts ) {
 
 	// --- CTA ---
 	$reserve = avada_child_loc_link_url( get_field( 'lien_pour_reserver', $id ) );
-	$menu    = avada_child_loc_link_url( get_field( 'lien_pour_menu', $id ) );
 	$dir     = avada_child_loc_link_url( get_field( 'lien_adresse', $id ) );
 	if ( ! $dir && $lat && $lng ) {
 		$dir = 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode( $lat . ',' . $lng );
 	}
-	if ( $reserve || $menu || $dir ) {
+
+	// Menu button. Resolution order, first hit wins:
+	//   1. this location's own menu PDF   (local_menu_file)
+	//   2. this location's own menu link  (local_menu_url)
+	//   3. the existing per-location menu link (lien_pour_menu)
+	//   4. the main menu page, resolved in the current language
+	// So the button works everywhere with zero setup, and a location with a
+	// special menu only needs its own field filled in.
+	// avada_child_loc_field() falls back to the default-language post, so an EN
+	// page still finds a menu override / reviews link entered only on the FR one.
+	$menu      = '';
+	$menu_own  = false;
+	$menu_file = avada_child_loc_field( $id, 'local_menu_file' );
+	if ( is_array( $menu_file ) && ! empty( $menu_file['url'] ) ) {
+		$menu     = $menu_file['url'];
+		$menu_own = true;
+	}
+	if ( ! $menu ) {
+		$menu = avada_child_loc_link_url( avada_child_loc_field( $id, 'local_menu_url' ) );
+		$menu_own = (bool) $menu;
+	}
+	if ( ! $menu ) {
+		$menu = avada_child_loc_link_url( get_field( 'lien_pour_menu', $id ) );
+	}
+	if ( ! $menu ) {
+		$menu_page = apply_filters( 'wpml_object_id', 949, 'page', true, $lang ? $lang : null );
+		$menu      = $menu_page ? get_permalink( $menu_page ) : '';
+	}
+
+	$reviews = avada_child_loc_link_url( avada_child_loc_field( $id, 'google_reviews_url' ) );
+
+	if ( $reserve || $menu || $dir || $reviews ) {
 		echo '<div class="amigos-loc__cta">';
-		if ( $reserve ) { echo '<a class="amigos-loc__btn amigos-loc__btn--primary" href="' . esc_url( $reserve ) . '">' . esc_html( $t( 'Réserver', 'Reserve' ) ) . '</a>'; }
-		if ( $menu ) { echo '<a class="amigos-loc__btn" href="' . esc_url( $menu ) . '">' . esc_html( $t( 'Voir le menu', 'View menu' ) ) . '</a>'; }
-		if ( $dir ) { echo '<a class="amigos-loc__btn" href="' . esc_url( $dir ) . '" target="_blank" rel="noopener">' . esc_html( $t( 'Itinéraire', 'Directions' ) ) . '</a>'; }
+		if ( $reserve ) {
+			echo '<a class="amigos-loc__btn amigos-loc__btn--primary" href="' . esc_url( $reserve ) . '">' . esc_html( $t( 'Réserver', 'Reserve' ) ) . '</a>';
+		}
+		if ( $menu ) {
+			// PDFs open in a new tab; an on-site menu page stays in the tab.
+			$is_pdf = (bool) preg_match( '/\.pdf($|\?)/i', $menu );
+			echo '<a class="amigos-loc__btn amigos-loc__btn--menu" href="' . esc_url( $menu ) . '"'
+				. ( $is_pdf ? ' target="_blank" rel="noopener"' : '' ) . '>'
+				. esc_html( $t( 'Voir le menu de cette succursale', "View this location's menu" ) );
+			if ( $menu_own ) {
+				echo '<span class="amigos-loc__btn-tag">' . esc_html( $t( 'menu local', 'local menu' ) ) . '</span>';
+			}
+			echo '</a>';
+		}
+		if ( $reviews ) {
+			echo '<a class="amigos-loc__btn amigos-loc__btn--reviews" href="' . esc_url( $reviews ) . '" target="_blank" rel="noopener">'
+				. '<span class="amigos-loc__stars" aria-hidden="true">★</span>'
+				. esc_html( $t( 'Voir nos avis Google', 'See our Google reviews' ) ) . '</a>';
+		}
+		if ( $dir ) {
+			echo '<a class="amigos-loc__btn" href="' . esc_url( $dir ) . '" target="_blank" rel="noopener">' . esc_html( $t( 'Itinéraire', 'Directions' ) ) . '</a>';
+		}
 		echo '</div>';
 	}
 

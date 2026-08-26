@@ -43,6 +43,36 @@ function avada_child_amenity_choices() {
 }
 
 /**
+ * Read an ACF field on a location, falling back to the default-language post
+ * when this translation has nothing stored.
+ *
+ * Location translations are separate posts with their own meta. Values that are
+ * facts about the business rather than copy — the Google reviews URL, a menu
+ * PDF, the amenities — are typically only filled in on the French post, which
+ * would leave the English page silently missing a button. This keeps both
+ * languages showing the same facts without asking staff to enter them twice.
+ *
+ * @param int    $id    location post ID.
+ * @param string $field ACF field name.
+ * @return mixed field value, or the default-language value, or null.
+ */
+function avada_child_loc_field( $id, $field ) {
+	$val = get_field( $field, $id );
+	if ( ! empty( $val ) ) {
+		return $val;
+	}
+	$default = apply_filters( 'wpml_default_language', null );
+	if ( ! $default ) {
+		return $val;
+	}
+	$src = apply_filters( 'wpml_object_id', $id, 'restaurant-3-amigos', false, $default );
+	if ( ! $src || (int) $src === (int) $id ) {
+		return $val;
+	}
+	return get_field( $field, $src );
+}
+
+/**
  * Amenities for a location, with a cross-language fallback.
  *
  * The field is set to COPY across translations, but that only fires when a
@@ -55,21 +85,7 @@ function avada_child_amenity_choices() {
  * @return string[] amenity slugs.
  */
 function avada_child_location_amenities( $id ) {
-	$vals = (array) get_field( 'amenities', $id );
-	$vals = array_values( array_filter( array_map( 'strval', $vals ) ) );
-	if ( $vals ) {
-		return $vals;
-	}
-
-	$default = apply_filters( 'wpml_default_language', null );
-	if ( ! $default ) {
-		return array();
-	}
-	$src = apply_filters( 'wpml_object_id', $id, 'restaurant-3-amigos', false, $default );
-	if ( ! $src || (int) $src === (int) $id ) {
-		return array();
-	}
-	$vals = (array) get_field( 'amenities', $src );
+	$vals = (array) avada_child_loc_field( $id, 'amenities' );
 	return array_values( array_filter( array_map( 'strval', $vals ) ) );
 }
 
@@ -175,6 +191,29 @@ function avada_child_register_restaurant_fields() {
 							),
 						),
 					),
+				),
+				array(
+					'key'          => 'field_amigos_local_menu_file',
+					'label'        => "This location's own menu — PDF",
+					'name'         => 'local_menu_file',
+					'type'         => 'file',
+					'return_format' => 'array',
+					'mime_types'   => 'pdf',
+					'instructions' => 'OPTIONAL. Only for a location with its own special menu. Upload the PDF and the location page button points here instead of the main menu. Leave blank and the button falls back to the main menu — no other setup needed.',
+				),
+				array(
+					'key'          => 'field_amigos_local_menu_url',
+					'label'        => "This location's own menu — link",
+					'name'         => 'local_menu_url',
+					'type'         => 'url',
+					'instructions' => 'OPTIONAL alternative to the PDF above, for a special menu that lives on its own page. If BOTH are set the PDF wins.',
+				),
+				array(
+					'key'          => 'field_amigos_google_reviews_url',
+					'label'        => 'Google reviews URL',
+					'name'         => 'google_reviews_url',
+					'type'         => 'url',
+					'instructions' => "This location's Google Business reviews page. Renders as a button on the location page. Note: this only LINKS to Google — star ratings are deliberately not copied into the page's structured data, because self-reported ratings are a common cause of Google manual actions.",
 				),
 				array(
 					'key'   => 'field_amigos_photo_exterior',

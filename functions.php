@@ -87,6 +87,7 @@ $avada_child_modules = array(
 	'inc/events.php',                 // [amigos_events] shared upcoming/past events engine
 	'inc/location.php',               // [amigos_location] single-location page component
 	'inc/instagram.php',              // [amigos_instagram] placeholder IG feed (demo)
+	'inc/chatbot.php',                // simulated demo chatbot widget (scripted, no AI)
 	'inc/noindex.php',                // enforce noindex while blog_public=0 (staging/review); inert in prod
 );
 

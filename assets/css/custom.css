@@ -886,6 +886,271 @@
 }
 .amigos-ig__cta:hover { background: #7a3fb0; }
 
+/* ---------- Location CTA: menu + Google reviews buttons ---------- */
+.amigos-loc__btn--menu { position: relative; }
+.amigos-loc__btn-tag {
+	display: inline-block;
+	margin-left: .5rem;
+	font-size: .62rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .07em;
+	vertical-align: .1em;
+	color: #fff;
+	background: var(--al-teal);
+	border-radius: 999px;
+	padding: .1rem .45rem;
+}
+.amigos-loc__btn--menu:hover .amigos-loc__btn-tag { background: var(--al-teal-dark); }
+.amigos-loc__btn--reviews {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	border-color: #e0a516;
+	color: #8a6d10;
+}
+.amigos-loc__btn--reviews:hover { background: #e0a516; border-color: #e0a516; color: #3a2a00; }
+.amigos-loc__stars { font-size: 1rem; line-height: 1; color: #e0a516; }
+.amigos-loc__btn--reviews:hover .amigos-loc__stars { color: #3a2a00; }
+
+/* ---------- Simulated demo chatbot ([inc/chatbot.php]) ---------- */
+.amigos-bot {
+	--bot-pink: #d81b60;
+	--bot-pink-deep: #b01450;
+	--bot-teal: #00897b;
+	--bot-ink: #2a2320;
+	--bot-body: #453b33;
+	--bot-line: rgba(42, 35, 32, .14);
+	font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+}
+/* Avada sets display on generic selectors, which beats the [hidden] attribute's
+   default UA rule — without this the panel renders open on page load. */
+.amigos-bot [hidden] { display: none !important; }
+
+.amigos-bot__backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 99998;
+	background: rgba(20, 10, 15, .28);
+	backdrop-filter: blur(1.5px);
+}
+@media (min-width: 721px) {
+	/* On desktop the panel is a corner widget, so no dimming. */
+	.amigos-bot__backdrop { background: transparent; backdrop-filter: none; }
+}
+
+.amigos-bot__launcher {
+	position: fixed;
+	right: 22px;
+	bottom: 22px;
+	z-index: 99999;
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .7rem 1rem .7rem .85rem;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+	color: #fff;
+	background: linear-gradient(135deg, var(--bot-pink) 0%, var(--bot-pink-deep) 100%);
+	box-shadow: 0 12px 28px -10px rgba(176, 20, 80, .75);
+	transition: transform .18s ease, box-shadow .18s ease;
+}
+.amigos-bot__launcher:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px rgba(176, 20, 80, .85); }
+.amigos-bot__launcher:focus-visible { outline: 3px solid var(--bot-teal); outline-offset: 2px; }
+.amigos-bot__launcher-icon { display: flex; line-height: 0; }
+.amigos-bot__launcher-badge {
+	font-size: .66rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .09em;
+	background: rgba(255, 255, 255, .22);
+	border-radius: 999px;
+	padding: .12rem .5rem;
+}
+.amigos-bot.is-open .amigos-bot__launcher { transform: scale(.92); opacity: .9; }
+
+.amigos-bot__panel {
+	position: fixed;
+	right: 22px;
+	bottom: 88px;
+	z-index: 99999;
+	width: min(378px, calc(100vw - 32px));
+	max-height: min(620px, calc(100vh - 130px));
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 18px;
+	background: #fdf8f2;
+	border: 1px solid var(--bot-line);
+	box-shadow: 0 26px 70px -24px rgba(80, 8, 35, .6);
+}
+@media (max-width: 720px) {
+	.amigos-bot__panel { right: 12px; left: 12px; bottom: 84px; width: auto; }
+}
+.amigos-bot__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .75rem;
+	padding: .8rem .9rem;
+	color: #fff;
+	background: linear-gradient(135deg, var(--bot-pink) 0%, var(--bot-pink-deep) 100%);
+}
+.amigos-bot__id { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.amigos-bot__avatar {
+	width: 34px; height: 34px;
+	flex: 0 0 auto;
+	display: grid;
+	place-items: center;
+	font-size: 1.05rem;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .2);
+}
+.amigos-bot__title { display: block; font-weight: 700; font-size: .95rem; line-height: 1.2; }
+.amigos-bot__sub { display: block; font-size: .7rem; opacity: .85; }
+.amigos-bot__close {
+	flex: 0 0 auto;
+	width: 30px; height: 30px;
+	font-size: 1.35rem;
+	line-height: 1;
+	color: #fff;
+	background: rgba(255, 255, 255, .16);
+	border: 0;
+	border-radius: 50%;
+	cursor: pointer;
+}
+.amigos-bot__close:hover { background: rgba(255, 255, 255, .3); }
+.amigos-bot__close:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+.amigos-bot__demo {
+	margin: 0;
+	padding: .35rem .9rem;
+	font-size: .68rem;
+	font-weight: 600;
+	text-align: center;
+	color: #8a5a00;
+	background: #fff4d6;
+	border-bottom: 1px solid #f0c85a;
+}
+
+.amigos-bot__log {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: .9rem;
+	display: flex;
+	flex-direction: column;
+	gap: .7rem;
+	min-height: 170px;
+}
+.amigos-bot__msg { display: flex; flex-direction: column; gap: .18rem; max-width: 88%; }
+.amigos-bot__msg--you { align-self: flex-end; align-items: flex-end; }
+.amigos-bot__who {
+	font-size: .6rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	color: #8d8078;
+}
+.amigos-bot__bubble {
+	padding: .55rem .8rem;
+	border-radius: 14px;
+	font-size: .88rem;
+	line-height: 1.5;
+	color: var(--bot-body);
+	background: #fff;
+	border: 1px solid var(--bot-line);
+	border-bottom-left-radius: 4px;
+}
+.amigos-bot__msg--you .amigos-bot__bubble {
+	color: #fff;
+	background: var(--bot-teal);
+	border-color: var(--bot-teal);
+	border-bottom-left-radius: 14px;
+	border-bottom-right-radius: 4px;
+}
+.amigos-bot__actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .15rem; }
+.amigos-bot__action {
+	font-size: .74rem;
+	font-weight: 700;
+	text-decoration: none;
+	color: var(--bot-pink-deep);
+	background: #fff;
+	border: 1px solid rgba(216, 27, 96, .38);
+	border-radius: 999px;
+	padding: .26rem .7rem;
+}
+.amigos-bot__action:hover { background: var(--bot-pink); border-color: var(--bot-pink); color: #fff; }
+
+.amigos-bot__msg--typing .amigos-bot__bubble { display: inline-flex; gap: .22rem; padding: .7rem .8rem; }
+.amigos-bot__msg--typing i {
+	width: 6px; height: 6px;
+	border-radius: 50%;
+	background: #c3b7ae;
+	animation: amigosBotDot 1s infinite ease-in-out;
+}
+.amigos-bot__msg--typing i:nth-child(2) { animation-delay: .15s; }
+.amigos-bot__msg--typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes amigosBotDot {
+	0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+	30% { opacity: 1; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.amigos-bot__msg--typing i { animation: none; opacity: .55; }
+	.amigos-bot__launcher { transition: none; }
+}
+
+.amigos-bot__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .35rem;
+	padding: 0 .9rem .6rem;
+}
+.amigos-bot__chip {
+	font-size: .74rem;
+	font-weight: 600;
+	color: var(--bot-ink);
+	background: #f6ecdf;
+	border: 1px solid var(--bot-line);
+	border-radius: 999px;
+	padding: .3rem .7rem;
+	cursor: pointer;
+	transition: background .15s ease, color .15s ease;
+}
+.amigos-bot__chip:hover { background: var(--bot-teal); border-color: var(--bot-teal); color: #fff; }
+
+.amigos-bot__form {
+	display: flex;
+	gap: .4rem;
+	padding: .7rem .9rem .9rem;
+	border-top: 1px solid var(--bot-line);
+	background: #fff;
+}
+.amigos-bot__input {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: .87rem;
+	font-family: inherit;
+	padding: .55rem .8rem;
+	border: 1px solid var(--bot-line);
+	border-radius: 999px;
+	background: #fdf8f2;
+	color: var(--bot-ink);
+}
+.amigos-bot__input:focus { outline: 2px solid var(--bot-teal); outline-offset: 0; }
+.amigos-bot__send {
+	flex: 0 0 auto;
+	font-size: .82rem;
+	font-weight: 700;
+	color: #fff;
+	background: var(--bot-pink);
+	border: 0;
+	border-radius: 999px;
+	padding: .55rem 1rem;
+	cursor: pointer;
+}
+.amigos-bot__send:hover { background: var(--bot-pink-deep); }
+
 /* ---------- Disabled/inactive nav item (section not built yet) ---------- */
 .amigos-nav-disabled > a,
 .fusion-main-menu .amigos-nav-disabled > a,
