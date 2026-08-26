@@ -200,14 +200,47 @@ function avada_child_restaurant_schema() {
 	}
 	if ( $hours ) { $node['openingHoursSpecification'] = $hours; }
 
-	// Terrace -> amenityFeature. Only "has" makes a claim; "temporarily_closed"
-	// and "none" stay neutral (no amenity emitted either way).
+	// amenityFeature: terrasse + the per-location amenities checkboxes.
+	// Every entry here is a factual claim about the business, so ONLY ticked
+	// amenities are emitted — nothing is asserted false, and nothing is inferred.
+	$features = array();
+
+	// Terrace. Only "has" makes a claim; "temporarily_closed" and "none" stay
+	// neutral (no amenity emitted either way).
 	if ( 'has' === get_field( 'terrasse_status', $id ) ) {
-		$node['amenityFeature'] = array(
+		$features[] = array(
 			'@type' => 'LocationFeatureSpecification',
 			'name'  => ( 'en' === $lang ) ? 'Outdoor seating' : 'Terrasse',
 			'value' => true,
 		);
+	}
+
+	$amenity_schema_names = array(
+		'tv_sports'  => array( 'Télévision · sports',     'Television / sports viewing' ),
+		'live_music' => array( 'Musique live',            'Live music' ),
+		'groups'     => array( 'Groupes & événements',    'Groups and private events' ),
+		'parking'    => array( 'Stationnement gratuit',   'Free parking' ),
+		'wifi'       => array( 'Wi-Fi gratuit',           'Free Wi-Fi' ),
+		'accessible' => array( 'Accès fauteuil roulant',  'Wheelchair accessible' ),
+		'kids'       => array( 'Menu enfant',             'Kids menu' ),
+		'takeout'    => array( 'Emporter & livraison',    'Takeout and delivery' ),
+	);
+	$amenity_slugs = function_exists( 'avada_child_location_amenities' )
+		? avada_child_location_amenities( $id )   // same cross-language fallback as the page
+		: (array) get_field( 'amenities', $id );
+	foreach ( $amenity_slugs as $slug ) {
+		if ( isset( $amenity_schema_names[ $slug ] ) ) {
+			$features[] = array(
+				'@type' => 'LocationFeatureSpecification',
+				'name'  => ( 'en' === $lang ) ? $amenity_schema_names[ $slug ][1] : $amenity_schema_names[ $slug ][0],
+				'value' => true,
+			);
+		}
+	}
+
+	if ( $features ) {
+		// Keep the single-item shape schema.org consumers already saw.
+		$node['amenityFeature'] = ( 1 === count( $features ) ) ? $features[0] : $features;
 	}
 
 	// Reservations + delivery/order actions.

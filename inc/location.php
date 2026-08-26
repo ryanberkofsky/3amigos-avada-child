@@ -163,6 +163,20 @@ function avada_child_render_location( $atts ) {
 		echo '<table class="amigos-loc__hours">' . $rows . '</table></div>';
 	}
 
+	// Amenities — badges, per location, label translated at render time. The
+	// helper falls back to the default-language post so a translation that has
+	// not been re-saved still shows them.
+	$amenities = avada_child_location_amenities( $id );
+	if ( $amenities ) {
+		echo '<div class="amigos-loc__block"><h2>' . esc_html( $t( 'Sur place', 'What we offer' ) ) . '</h2>';
+		echo '<ul class="amigos-loc__amenities">';
+		foreach ( $amenities as $slug ) {
+			echo '<li class="amigos-loc__amenity amigos-loc__amenity--' . esc_attr( $slug ) . '">'
+				. esc_html( avada_child_amenity_label( $slug, $en ) ) . '</li>';
+		}
+		echo '</ul></div>';
+	}
+
 	if ( $nearby ) {
 		echo '<div class="amigos-loc__block"><h2>' . esc_html( $t( 'Zones desservies', 'Areas served' ) ) . '</h2>';
 		// Same text as before, just chipped up for scanning. The plain-text

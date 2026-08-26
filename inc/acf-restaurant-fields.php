@@ -13,6 +13,86 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Amenity slugs -> admin-facing labels.
+ *
+ * Client-approved set of 8. Chosen for local-SEO value ("sports bar",
+ * "watch the game", "free parking near me") plus the real amenities the
+ * locations have. Keep it short: a wall of badges reads as noise and dilutes
+ * the ones that matter.
+ *
+ * The terrasse is deliberately NOT here — it has its own field and its own
+ * 3-state logic (see field_amigos_terrasse_status). Do not duplicate it.
+ *
+ * Adding or removing a slug means updating three places in step: this list,
+ * avada_child_amenity_label() below, and $amenity_schema_names in
+ * inc/schema-restaurant.php. A slug missing from either of the other two is
+ * silently dropped from the page or the schema.
+ */
+function avada_child_amenity_choices() {
+	return array(
+		'tv_sports'   => 'TV / sports viewing — écrans, matchs',
+		'live_music'  => 'Live music / DJ — musique live, DJ',
+		'groups'      => 'Groups & private events — groupes, événements privés',
+		'parking'     => 'Free parking — stationnement gratuit',
+		'wifi'        => 'Free Wi-Fi — Wi-Fi gratuit',
+		'accessible'  => 'Wheelchair accessible — accessible en fauteuil roulant',
+		'kids'        => 'Kids welcome / kids menu — menu enfant',
+		'takeout'     => 'Takeout & delivery — commande à emporter, livraison',
+	);
+}
+
+/**
+ * Amenities for a location, with a cross-language fallback.
+ *
+ * The field is set to COPY across translations, but that only fires when a
+ * translation is saved. Existing translated posts (and any created before this
+ * field existed) have nothing stored, which would leave the EN page showing no
+ * amenities while FR shows them. So: read this post, and if it is empty fall
+ * back to the default-language counterpart.
+ *
+ * @param int $id location post ID.
+ * @return string[] amenity slugs.
+ */
+function avada_child_location_amenities( $id ) {
+	$vals = (array) get_field( 'amenities', $id );
+	$vals = array_values( array_filter( array_map( 'strval', $vals ) ) );
+	if ( $vals ) {
+		return $vals;
+	}
+
+	$default = apply_filters( 'wpml_default_language', null );
+	if ( ! $default ) {
+		return array();
+	}
+	$src = apply_filters( 'wpml_object_id', $id, 'restaurant-3-amigos', false, $default );
+	if ( ! $src || (int) $src === (int) $id ) {
+		return array();
+	}
+	$vals = (array) get_field( 'amenities', $src );
+	return array_values( array_filter( array_map( 'strval', $vals ) ) );
+}
+
+/**
+ * Public-facing amenity label in the current language.
+ */
+function avada_child_amenity_label( $slug, $en = false ) {
+	$labels = array(
+		'tv_sports'  => array( 'Écrans TV · sports',        'TV & sports viewing' ),
+		'live_music' => array( 'Musique live · DJ',         'Live music & DJ' ),
+		'groups'     => array( 'Groupes & événements',      'Groups & private events' ),
+		'parking'    => array( 'Stationnement gratuit',     'Free parking' ),
+		'wifi'       => array( 'Wi-Fi gratuit',             'Free Wi-Fi' ),
+		'accessible' => array( 'Accessible en fauteuil',    'Wheelchair accessible' ),
+		'kids'       => array( 'Menu enfant',               'Kids menu' ),
+		'takeout'    => array( 'Emporter & livraison',      'Takeout & delivery' ),
+	);
+	if ( ! isset( $labels[ $slug ] ) ) {
+		return $slug;
+	}
+	return $en ? $labels[ $slug ][1] : $labels[ $slug ][0];
+}
+
 add_action( 'acf/init', 'avada_child_register_restaurant_fields' );
 
 function avada_child_register_restaurant_fields() {
@@ -60,6 +140,25 @@ function avada_child_register_restaurant_fields() {
 					'default_value' => 'has',
 					'ui'           => 1,
 					'instructions' => 'Drives the terrasse note AND the LocalBusiness amenityFeature. Only "Has" makes a schema claim; the others are neutral (no claim).',
+				),
+				array(
+					'key'          => 'field_amigos_amenities',
+					'label'        => 'Amenities',
+					'name'         => 'amenities',
+					'type'         => 'checkbox',
+					// Keys are stable slugs; the public labels are translated at render
+					// time in avada_child_amenity_label(), so the admin-facing wording
+					// here is bilingual on purpose and changing it does not affect the
+					// front end.
+					'choices'      => avada_child_amenity_choices(),
+					'layout'       => 'vertical',
+					// Whether a location has TVs or parking is a fact about the
+					// building, not language-specific copy — so WPML COPIES this
+					// value to the translation instead of asking staff to tick the
+					// same boxes twice (and drift apart). 1 = copy.
+					// Contrast terrasse_note, which is wording and stays translatable.
+					'wpml_cf_preferences' => 1,
+					'instructions' => 'Tick everything this location genuinely offers. These appear as badges on the location page and are emitted as LocalBusiness amenityFeature for SEO — so only tick what is actually true. The terrasse is handled by its own field above; do not duplicate it here.',
 				),
 				array(
 					'key'          => 'field_amigos_terrasse_note',
