@@ -83,6 +83,8 @@ $avada_child_modules = array(
 	'inc/canonical-fix.php',          // INTERIM: undo WPML-glue urlencode of Yoast canonical (remove before prod)
 	'inc/news.php',                   // [amigos_press] recent press-mention posts (language-aware)
 	'inc/redirects.php',              // production URL 301s (EN events base-slug -> translated slug)
+	'inc/acf-event-fields.php',       // event photo gallery + multi-location targeting
+	'inc/events.php',                 // [amigos_events] shared upcoming/past events engine
 	'inc/location.php',               // [amigos_location] single-location page component
 	'inc/instagram.php',              // [amigos_instagram] placeholder IG feed (demo)
 	'inc/noindex.php',                // enforce noindex while blog_public=0 (staging/review); inert in prod

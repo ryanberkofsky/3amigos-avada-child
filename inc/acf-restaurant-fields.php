@@ -62,6 +62,22 @@ function avada_child_register_restaurant_fields() {
 					'instructions' => 'Drives the terrasse note AND the LocalBusiness amenityFeature. Only "Has" makes a schema claim; the others are neutral (no claim).',
 				),
 				array(
+					'key'          => 'field_amigos_terrasse_note',
+					'label'        => 'Terrasse wording (optional)',
+					'name'         => 'terrasse_note',
+					'type'         => 'text',
+					'instructions' => 'DISPLAY TEXT ONLY — safe to change seasonally, e.g. "Terrasse ouverte" in summer, "Terrasse fermée pour la saison" off-season. Leave blank to use the default wording for the status above. This text never touches the schema: the LocalBusiness amenityFeature is driven solely by "Terrasse status", so when the terrasse actually closes, change that SELECT too — not just this wording.',
+					'conditional_logic' => array(
+						array(
+							array(
+								'field'    => 'field_amigos_terrasse_status',
+								'operator' => '!=',
+								'value'    => 'none',
+							),
+						),
+					),
+				),
+				array(
 					'key'   => 'field_amigos_photo_exterior',
 					'label' => 'Photo — exterior',
 					'name'  => 'photo_exterior',

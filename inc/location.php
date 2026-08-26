@@ -49,12 +49,21 @@ function avada_child_render_location( $atts ) {
 	$lat        = get_field( 'Latitude', $id );
 	$lng        = get_field( 'longitude', $id );
 
+	$terrasse_note = trim( (string) get_field( 'terrasse_note', $id ) );
+
 	ob_start();
 	echo '<div class="amigos-loc">';
 
-	// --- H1: "3 Amigos [Location] — [descriptor]" ---
+	// --- Hero: eyebrow + H1 + greca + intro ---
+	echo '<header class="amigos-loc__hero">';
+	if ( $descriptor ) {
+		echo '<p class="amigos-loc__eyebrow">' . esc_html( $descriptor ) . '</p>';
+	}
+	// H1 text is unchanged ("3 Amigos [Location] — [descriptor]"); only the
+	// descriptor is ALSO surfaced as a styled eyebrow above it.
 	$h1 = '3 Amigos ' . $nom . ( $descriptor ? ' — ' . $descriptor : '' );
 	echo '<h1 class="amigos-loc__title">' . esc_html( $h1 ) . '</h1>';
+	echo '<div class="amigos-loc__greca" role="presentation"></div>';
 
 	// --- Intro (paragraphs on blank lines) ---
 	if ( '' !== trim( $intro ) ) {
@@ -64,6 +73,7 @@ function avada_child_render_location( $atts ) {
 		}
 		echo '</div>';
 	}
+	echo '</header>';
 
 	// --- Photo gallery (only images that are set) ---
 	$gallery = array(
@@ -100,8 +110,21 @@ function avada_child_render_location( $atts ) {
 
 	echo '<div class="amigos-loc__block"><h2>' . esc_html( $t( 'Adresse', 'Address' ) ) . '</h2>';
 	echo '<p class="amigos-loc__address">' . nl2br( esc_html( $adresse ) ) . '</p>';
-	if ( 'has' === $terrasse ) {
-		echo '<p class="amigos-loc__terrasse">✓ ' . esc_html( $t( 'Terrasse disponible', 'Terrace available' ) ) . '</p>';
+
+	// Terrasse badge. The WORDING is editable per location (terrasse_note) so it
+	// can be swapped seasonally from wp-admin with no code change; when it is
+	// blank we fall back to a default per status. The SCHEMA claim lives in
+	// schema-restaurant.php and is driven only by terrasse_status, so editing
+	// this text can never contradict or break the structured data.
+	if ( in_array( $terrasse, array( 'has', 'temporarily_closed' ), true ) ) {
+		$default_note = ( 'has' === $terrasse )
+			? $t( 'Terrasse disponible', 'Terrace available' )
+			: $t( 'Terrasse temporairement fermée', 'Terrace temporarily closed' );
+		$note = ( '' !== $terrasse_note ) ? $terrasse_note : $default_note;
+		$mod  = ( 'has' === $terrasse ) ? 'open' : 'closed';
+		echo '<p class="amigos-loc__terrasse amigos-loc__terrasse--' . esc_attr( $mod ) . '">';
+		echo '<span class="amigos-loc__terrasse-icon" aria-hidden="true"></span>';
+		echo esc_html( $note ) . '</p>';
 	}
 	echo '</div>';
 
@@ -117,11 +140,22 @@ function avada_child_render_location( $atts ) {
 		'vendredi' => $t( 'Vendredi', 'Friday' ), 'samedi' => $t( 'Samedi', 'Saturday' ),
 		'dimanche' => $t( 'Dimanche', 'Sunday' ),
 	);
+	// Which row to highlight — site timezone, not the visitor's. Use the ISO
+	// weekday NUMBER, not wp_date('l'): on a French-locale site that returns
+	// "mercredi", so matching against English day names silently never fires.
+	$day_keys  = array_keys( $days );            // lundi..dimanche == ISO 1..7
+	$today_key = isset( $day_keys[ (int) wp_date( 'N' ) - 1 ] ) ? $day_keys[ (int) wp_date( 'N' ) - 1 ] : '';
+
 	$rows = '';
 	foreach ( $days as $key => $label ) {
 		$h = trim( (string) get_field( 'horraire_-_' . $key, $id ) );
 		if ( '' !== $h ) {
-			$rows .= '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . esc_html( $h ) . '</td></tr>';
+			$is_today = ( $key === $today_key );
+			$rows    .= '<tr' . ( $is_today ? ' class="is-today"' : '' ) . '><th scope="row">' . esc_html( $label );
+			if ( $is_today ) {
+				$rows .= '<span class="amigos-loc__today">' . esc_html( $t( "aujourd'hui", 'today' ) ) . '</span>';
+			}
+			$rows .= '</th><td>' . esc_html( $h ) . '</td></tr>';
 		}
 	}
 	if ( $rows ) {
@@ -131,7 +165,14 @@ function avada_child_render_location( $atts ) {
 
 	if ( $nearby ) {
 		echo '<div class="amigos-loc__block"><h2>' . esc_html( $t( 'Zones desservies', 'Areas served' ) ) . '</h2>';
-		echo '<p class="amigos-loc__nearby">' . esc_html( $nom . ', ' . $nearby ) . '</p></div>';
+		// Same text as before, just chipped up for scanning. The plain-text
+		// version stays in the DOM order (name first, then each area).
+		echo '<ul class="amigos-loc__nearby">';
+		echo '<li class="amigos-loc__area amigos-loc__area--primary">' . esc_html( $nom ) . '</li>';
+		foreach ( array_filter( array_map( 'trim', explode( ',', $nearby ) ) ) as $area ) {
+			echo '<li class="amigos-loc__area">' . esc_html( $area ) . '</li>';
+		}
+		echo '</ul></div>';
 	}
 
 	echo '</div>'; // .details
@@ -143,22 +184,14 @@ function avada_child_render_location( $atts ) {
 	}
 	echo '</div>'; // .info
 
-	// --- Per-location upcoming events (from The Events Calendar) ---
-	$venue_id = (int) get_post_meta( $id, '_amigos_venue_id', true );
-	if ( $venue_id && function_exists( 'tribe_get_events' ) ) {
-		$events = tribe_get_events( array(
-			'posts_per_page' => 3,
-			'start_date'     => 'now',
-			'venue'          => $venue_id,
-		) );
-		if ( $events ) {
-			echo '<div class="amigos-loc__events"><h2>' . esc_html( $t( 'Événements à venir', 'Upcoming events' ) ) . '</h2><ul>';
-			foreach ( $events as $ev ) {
-				$when = function_exists( 'tribe_get_start_date' ) ? tribe_get_start_date( $ev->ID, false, ( $en ? 'F j, Y · g:i a' : 'j F Y · H\hi' ) ) : get_the_date( '', $ev->ID );
-				echo '<li><a href="' . esc_url( get_permalink( $ev->ID ) ) . '"><span class="amigos-loc__event-date">' . esc_html( $when ) . '</span> ' . esc_html( get_the_title( $ev->ID ) ) . '</a></li>';
-			}
-			echo '</ul></div>';
-		}
+	// --- Per-location events: upcoming, then a photo recap of past ones ---
+	// Both come from the shared engine in inc/events.php, so a location page and
+	// the global section agree on what "belongs" to a location and render the
+	// same way. Events reach a location by scope=all, by being tagged to it, or
+	// (legacy) by matching TEC's venue.
+	if ( function_exists( 'avada_child_get_events' ) ) {
+		echo avada_child_render_events_block( avada_child_get_events( 'upcoming', $id, 3 ), 'upcoming', $en ); // phpcs:ignore WordPress.Security.EscapingOutput -- escaped inside.
+		echo avada_child_render_events_block( avada_child_get_events( 'past', $id, 4 ), 'past', $en ); // phpcs:ignore WordPress.Security.EscapingOutput -- escaped inside.
 	}
 
 	// --- CTA ---

@@ -352,19 +352,46 @@
 	.amigos-menu__nav::-webkit-scrollbar { display: none; }
 }
 
-/* ---------- Location page ([amigos_location]) ---------- */
+/* ---------- Location page ([amigos_location]) ----------
+   Shares the menu's brand language: cream paper card, pink + teal accents,
+   Anton display / Poppins body, real greca dividers. The page reads as one
+   piece rather than a stack of sections.                                  */
 .amigos-loc {
 	--al-pink: #d81b60;
+	--al-pink-deep: #b01450;
 	--al-teal: #00897b;
 	--al-teal-dark: #00695c;
 	--al-ink: #2a2320;
 	--al-body: #453b33;
 	--al-muted: #6b5d52;
+	--al-cream: #fdf8f2;
+	--al-cream-2: #f6ecdf;
 	--al-line: rgba(42, 35, 32, .14);
+	--al-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%2300897B' d='M6 0h4v6h6v4h-6v6H6v-6H0V6h6z'/%3E%3C/svg%3E");
+
 	max-width: 1080px;
 	margin: 0 auto;
+	position: relative;
 	color: var(--al-body);
 	font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+	padding: clamp(1.25rem, 3.5vw, 2.75rem);
+	border-radius: 18px;
+	background: var(--al-cream);
+	background-image:
+		repeating-linear-gradient(0deg, rgba(120, 70, 40, .022) 0 2px, transparent 2px 6px);
+	border-top: 5px solid var(--al-pink);
+	box-shadow: 0 18px 60px rgba(80, 8, 35, .18);
+}
+
+/* ---- Hero ---- */
+.amigos-loc__hero { text-align: center; }
+.amigos-loc__eyebrow {
+	margin: 0 0 .35rem;
+	font-size: .78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .16em;
+	color: var(--al-teal-dark);
 }
 .amigos-loc h1.amigos-loc__title {
 	font-family: "Anton", "Arial Narrow", sans-serif !important;
@@ -374,11 +401,24 @@
 	font-size: clamp(1.9rem, 5vw, 3.1rem);
 	line-height: 1.05;
 	color: var(--al-ink) !important;
-	margin: 0 0 1rem;
+	margin: 0 0 .5rem !important;
+}
+/* Real multi-colour Aztec greca, same asset as the menu. Decorative. */
+.amigos-loc__greca {
+	height: 34px;
+	margin: .3rem 0 1.4rem;
+	background: url(../img/greca-divider.png) repeat-x center;
+	background-size: auto 34px;
+	border-radius: 4px;
+}
+.amigos-loc__greca--sm { height: 22px; background-size: auto 22px; margin: .1rem 0 1rem; }
+.amigos-loc__intro {
+	max-width: 760px;
+	margin: 0 auto;
 }
 .amigos-loc__intro p {
 	font-size: 1.06rem;
-	line-height: 1.65;
+	line-height: 1.7;
 	color: var(--al-body);
 	margin: 0 0 1rem;
 }
@@ -388,15 +428,23 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 	gap: 1rem;
-	margin: 1.75rem 0;
+	margin: 1.75rem 0 2.25rem;
 	padding: 0;
 }
+.amigos-loc__gallery > li { position: relative; }
 .amigos-loc__gallery img {
+	display: block;
 	width: 100%;
 	aspect-ratio: 4 / 3;
 	object-fit: cover;
-	border-radius: 12px;
+	border-radius: 14px;
+	background: #fff;
 	box-shadow: 0 10px 26px -14px rgba(80, 8, 35, .5);
+	transition: transform .25s ease, box-shadow .25s ease;
+}
+.amigos-loc__gallery img:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 16px 34px -16px rgba(80, 8, 35, .55);
 }
 .amigos-loc__video { grid-column: span 1; }
 .amigos-loc__video iframe,
@@ -427,85 +475,296 @@
 .amigos-loc__info {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 2rem;
-	align-items: start;
-	margin: 2rem 0;
+	gap: 1.5rem;
+	align-items: stretch;   /* map fills the row height next to the details card */
+	margin: 2rem 0 0;
 }
 @media (max-width: 780px) { .amigos-loc__info { grid-template-columns: 1fr; } }
 
-.amigos-loc__block { margin: 0 0 1.5rem; }
+/* Details column becomes a white card so it balances the map visually. */
+.amigos-loc__details {
+	background: #fff;
+	border: 1px solid var(--al-line);
+	border-radius: 14px;
+	padding: clamp(1.1rem, 2.5vw, 1.6rem);
+	box-shadow: 0 10px 30px -22px rgba(80, 8, 35, .55);
+}
+.amigos-loc__block { margin: 0 0 1.4rem; }
+.amigos-loc__block:last-child { margin-bottom: 0; }
 .amigos-loc h2 {
 	font-family: "Poppins", sans-serif !important;
-	font-size: 1rem !important;
+	font-size: .82rem !important;
 	font-weight: 700 !important;
 	text-transform: uppercase;
-	letter-spacing: .06em;
+	letter-spacing: .12em;
 	color: var(--al-pink) !important;
-	margin: 0 0 .5rem !important;
+	margin: 0 0 .55rem !important;
+	padding-left: 1.5rem;
+	position: relative;
 }
-.amigos-loc__address { margin: 0; line-height: 1.5; }
+/* Teal Aztec cross bullet on each section heading (matches the menu). */
+.amigos-loc h2::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: .1em;
+	width: 13px;
+	height: 13px;
+	background: var(--al-cross) no-repeat center / contain;
+}
+.amigos-loc__address { margin: 0; line-height: 1.55; font-size: 1.02rem; }
+
+/* ---- Terrasse badge: wording comes from ACF, colour from the status ---- */
 .amigos-loc__terrasse {
-	display: inline-block;
-	margin: .6rem 0 0;
+	display: inline-flex;
+	align-items: center;
+	gap: .45rem;
+	margin: .8rem 0 0;
+	padding: .3rem .8rem .3rem .6rem;
+	border-radius: 999px;
+	font-size: .84rem;
 	font-weight: 600;
-	color: var(--al-teal-dark);
+	line-height: 1.3;
 }
+.amigos-loc__terrasse-icon {
+	width: 13px;
+	height: 13px;
+	flex: 0 0 auto;
+	border-radius: 50%;
+}
+.amigos-loc__terrasse--open {
+	color: var(--al-teal-dark);
+	background: rgba(0, 137, 123, .12);
+	border: 1px solid rgba(0, 137, 123, .35);
+}
+.amigos-loc__terrasse--open .amigos-loc__terrasse-icon { background: var(--al-teal); }
+.amigos-loc__terrasse--closed {
+	color: var(--al-muted);
+	background: rgba(42, 35, 32, .06);
+	border: 1px solid var(--al-line);
+}
+.amigos-loc__terrasse--closed .amigos-loc__terrasse-icon { background: #b9ada2; }
+
+/* ---- Hours ---- */
 .amigos-loc__hours {
 	border-collapse: collapse;
 	width: 100%;
-	max-width: 340px;
 }
 .amigos-loc__hours th,
 .amigos-loc__hours td {
 	text-align: left;
-	padding: .3rem 0;
+	padding: .42rem .5rem;
 	border-bottom: 1px dashed var(--al-line);
 	font-weight: 400;
 }
-.amigos-loc__hours th { color: var(--al-ink); font-weight: 600; padding-right: 1.5rem; }
-.amigos-loc__hours td { text-align: right; font-variant-numeric: tabular-nums; }
-.amigos-loc__nearby { margin: 0; color: var(--al-muted); }
+.amigos-loc__hours tr:last-child th,
+.amigos-loc__hours tr:last-child td { border-bottom: 0; }
+.amigos-loc__hours th { color: var(--al-ink); font-weight: 600; padding-left: 0; }
+.amigos-loc__hours td { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+.amigos-loc__hours tr.is-today {
+	background: rgba(216, 27, 96, .07);
+}
+.amigos-loc__hours tr.is-today th,
+.amigos-loc__hours tr.is-today td { color: var(--al-pink-deep); font-weight: 700; }
+.amigos-loc__hours tr.is-today th { border-left: 3px solid var(--al-pink); padding-left: .5rem; }
+.amigos-loc__today {
+	display: inline-block;
+	margin-left: .45rem;
+	font-size: .62rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	color: #fff;
+	background: var(--al-pink);
+	border-radius: 999px;
+	padding: .1rem .45rem;
+	vertical-align: .12em;
+}
+
+/* ---- Areas served: scannable chips ---- */
+.amigos-loc__nearby {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .4rem;
+	margin: 0;
+	padding: 0;
+}
+.amigos-loc__area {
+	font-size: .78rem;
+	font-weight: 600;
+	color: var(--al-body);
+	background: var(--al-cream-2);
+	border-radius: 999px;
+	padding: .22rem .7rem;
+}
+.amigos-loc__area--primary { background: var(--al-teal); color: #fff; }
 
 .amigos-loc__map iframe {
 	display: block;
 	width: 100%;
-	border-radius: 12px;
-	box-shadow: 0 10px 26px -14px rgba(80, 8, 35, .5);
+	height: 100%;
+	min-height: 340px;
+	border-radius: 14px;
+	box-shadow: 0 10px 30px -18px rgba(80, 8, 35, .55);
 }
 
 .amigos-loc__events {
-	margin: 2rem 0;
-	padding: 1.5rem;
-	background: rgba(0, 137, 123, .07);
-	border-left: 4px solid var(--al-teal);
-	border-radius: 8px;
+	margin: 2.25rem 0 0;
+	padding: clamp(1.1rem, 2.5vw, 1.6rem);
+	background: #fff;
+	border: 1px solid var(--al-line);
+	border-top: 4px solid var(--al-teal);
+	border-radius: 14px;
+	box-shadow: 0 10px 30px -22px rgba(80, 8, 35, .55);
 }
 .amigos-loc__events ul { list-style: none; margin: 0; padding: 0; }
-.amigos-loc__events li { padding: .4rem 0; border-bottom: 1px dashed var(--al-line); }
+.amigos-loc__events li { border-bottom: 1px dashed var(--al-line); }
 .amigos-loc__events li:last-child { border-bottom: 0; }
-.amigos-loc__events a { color: var(--al-ink); text-decoration: none; font-weight: 600; }
-.amigos-loc__events a:hover { color: var(--al-teal-dark); }
-.amigos-loc__event-date { display: inline-block; color: var(--al-teal-dark); font-weight: 700; margin-right: .5rem; }
+.amigos-loc__events a {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .2rem .8rem;
+	padding: .6rem .2rem;
+	color: var(--al-ink);
+	text-decoration: none;
+	font-weight: 600;
+	border-radius: 8px;
+	transition: background .15s ease, color .15s ease;
+}
+.amigos-loc__events a:hover { color: var(--al-teal-dark); background: rgba(0, 137, 123, .06); }
+.amigos-loc__event-date {
+	flex: 0 0 auto;
+	font-size: .74rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: #fff;
+	background: var(--al-teal);
+	border-radius: 999px;
+	padding: .16rem .6rem;
+}
 
 .amigos-loc__cta {
 	display: flex;
 	flex-wrap: wrap;
 	gap: .75rem;
-	margin: 2rem 0 1rem;
+	justify-content: center;
+	margin: 2.25rem 0 .25rem;
+	padding-top: 1.75rem;
+	border-top: 1px dashed var(--al-line);
 }
 .amigos-loc__btn {
 	display: inline-block;
-	padding: .7rem 1.4rem;
+	padding: .72rem 1.5rem;
 	border-radius: 999px;
 	font-weight: 700;
+	font-size: .95rem;
 	text-decoration: none;
+	background: #fff;
 	border: 2px solid var(--al-pink);
 	color: var(--al-pink);
+	transition: background .15s ease, color .15s ease, transform .15s ease, border-color .15s ease;
+}
+.amigos-loc__btn:hover { background: var(--al-pink); color: #fff; transform: translateY(-2px); }
+.amigos-loc__btn--primary {
+	background: var(--al-pink);
+	color: #fff;
+	box-shadow: 0 10px 22px -12px rgba(176, 20, 80, .8);
+}
+.amigos-loc__btn--primary:hover { background: var(--al-teal); border-color: var(--al-teal); }
+
+/* ---------- Events: shared by [amigos_events] and location pages ---------- */
+.amigos-events {
+	max-width: 1080px;
+	margin: 0 auto;
+	font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+}
+.amigos-ev {
+	--ev-pink: #d81b60;
+	--ev-teal: #00897b;
+	--ev-teal-dark: #00695c;
+	--ev-ink: #2a2320;
+	--ev-muted: #6b5d52;
+	--ev-line: rgba(42, 35, 32, .14);
+	margin: 2.25rem 0 0;
+	padding: clamp(1.1rem, 2.5vw, 1.6rem);
+	background: #fff;
+	border: 1px solid var(--ev-line);
+	border-radius: 14px;
+	box-shadow: 0 10px 30px -22px rgba(80, 8, 35, .55);
+}
+/* Upcoming = teal, forward-looking. Past = warm cream recap, clearly archival. */
+.amigos-ev--upcoming { border-top: 4px solid var(--ev-teal); }
+.amigos-ev--past {
+	border-top: 4px solid #c9a227;
+	background: #fdfaf4;
+}
+.amigos-ev h2.amigos-ev__title {
+	font-family: "Poppins", sans-serif !important;
+	font-size: .82rem !important;
+	font-weight: 700 !important;
+	text-transform: uppercase;
+	letter-spacing: .12em;
+	color: var(--ev-pink) !important;
+	margin: 0 0 .4rem !important;
+}
+.amigos-ev--past h2.amigos-ev__title { color: #8a6d10 !important; }
+.amigos-ev__list { list-style: none; margin: 0; padding: 0; }
+.amigos-ev__item { padding: .55rem 0; border-bottom: 1px dashed var(--ev-line); }
+.amigos-ev__item:last-child { border-bottom: 0; }
+.amigos-ev__link {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .3rem .75rem;
+	padding: .25rem .2rem;
+	text-decoration: none;
+	color: var(--ev-ink);
+	border-radius: 8px;
 	transition: background .15s ease, color .15s ease;
 }
-.amigos-loc__btn:hover { background: var(--al-pink); color: #fff; }
-.amigos-loc__btn--primary { background: var(--al-pink); color: #fff; }
-.amigos-loc__btn--primary:hover { background: var(--al-teal); border-color: var(--al-teal); }
+.amigos-ev__link:hover { background: rgba(0, 137, 123, .06); color: var(--ev-teal-dark); }
+.amigos-ev--past .amigos-ev__link:hover { background: rgba(201, 162, 39, .1); color: #8a6d10; }
+.amigos-ev__date {
+	flex: 0 0 auto;
+	font-size: .72rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: #fff;
+	background: var(--ev-teal);
+	border-radius: 999px;
+	padding: .16rem .6rem;
+}
+.amigos-ev--past .amigos-ev__date { background: #c9a227; }
+.amigos-ev__name { font-weight: 700; }
+.amigos-ev__venue { font-size: .82rem; color: var(--ev-muted); }
+
+/* Event photos. Upcoming shows one teaser; past shows the recap strip. */
+.amigos-ev__photos {
+	list-style: none;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: .5rem;
+	margin: .6rem 0 .2rem;
+	padding: 0;
+}
+.amigos-ev__photos img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: 10px;
+	box-shadow: 0 8px 20px -14px rgba(80, 8, 35, .5);
+	transition: transform .2s ease;
+}
+.amigos-ev__photos img:hover { transform: translateY(-2px); }
+.amigos-ev__photos--recap { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+@media (max-width: 560px) {
+	.amigos-ev__photos { grid-template-columns: repeat(2, 1fr); }
+}
 
 /* ---------- Placeholder Instagram feed ([amigos_instagram]) ---------- */
 .amigos-ig {
