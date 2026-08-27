@@ -213,7 +213,7 @@ function avada_child_register_restaurant_fields() {
 					'label'        => 'Google reviews URL',
 					'name'         => 'google_reviews_url',
 					'type'         => 'url',
-					'instructions' => "This location's Google Business reviews page. Renders as a button on the location page. Note: this only LINKS to Google — star ratings are deliberately not copied into the page's structured data, because self-reported ratings are a common cause of Google manual actions.",
+					'instructions' => "This location's Google reviews page. Renders as a button on the location page.\n\nCURRENTLY INTERIM: these are Maps SEARCH links built from the business name + address. They resolve to the right listing, but a search can still be ambiguous. The final version should be each location's exact Place ID URL, taken from the client's Google Business Profile account:\n  https://www.google.com/maps/place/?q=place_id:PLACE_ID          (view the listing)\n  https://search.google.com/local/writereview?placeid=PLACE_ID     (leave a review)\nA Place ID points at one specific listing and cannot drift.\n\nLINK ONLY. Never copy review text, star ratings or review counts into the page or the schema — a hand-authored aggregateRating is a well-known cause of Google manual actions. If ratings are ever wanted on-page they must come from the Places API at runtime, with Google's attribution requirements met.",
 				),
 				array(
 					'key'   => 'field_amigos_photo_exterior',

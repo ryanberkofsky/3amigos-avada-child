@@ -21,12 +21,28 @@ click-to-play, and whether a `VideoObject` schema node should be emitted.
 
 ## 2. Google reviews linking
 
-Surface each location's Google rating and a "leave a review" link.
+**Partly shipped.** Each location now has a `google_reviews_url` field rendering as a button on
+its page. Six locations (Centre-ville, Quartier-Latin, Vieux-Montréal, Brossard, Boucherville,
+Laval) use precise Maps search URLs built from the confirmed business name + address. Terrebonne
+and West Island are still on the older name + city search, left as-is at the client's request.
 
-Needs: a Place ID per location (new ACF field), a decision between static linking versus
-pulling live ratings through the Places API (API key, cost, caching, and Google's display
-requirements), and care with schema — `aggregateRating` must not be hand-authored from
-scraped values, so it is safer to link out than to claim ratings in JSON-LD.
+**Still to do — swap search links for Place ID URLs.** A Maps search resolves to the right
+listing in practice but can be ambiguous; a Place ID points at exactly one listing and cannot
+drift. Pull each location's Place ID from the client's Google Business Profile account, then use:
+
+```
+https://www.google.com/maps/place/?q=place_id:PLACE_ID        # view the listing
+https://search.google.com/local/writereview?placeid=PLACE_ID   # leave a review
+```
+
+Every location still carries `_amigos_placeholder = 1` in postmeta, so the ones awaiting real
+Place IDs are easy to find.
+
+**Ratings remain deliberately out of scope.** The page links out and makes no ratings claim. Star
+ratings and review counts must not be copied into the page or the JSON-LD — a hand-authored
+`aggregateRating` is a well-known cause of Google manual actions. If on-page ratings are ever
+wanted they have to come from the Places API at runtime (API key, cost, caching) and satisfy
+Google's attribution requirements.
 
 ## 3. Per-location special menus
 
