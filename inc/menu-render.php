@@ -155,11 +155,15 @@ function avada_child_render_menu( $atts ) {
 	// Category jump-nav (helps with a long, many-section menu).
 	if ( count( $nav ) > 1 ) {
 		$nav_label = ( 'en' === $lang ) ? 'Menu categories' : 'Catégories du menu';
+		// Sticky band (opaque, full card width) wrapping the scrollable pill
+		// row; pinned just below Avada's sticky header (see menu.js / CSS).
+		echo '<div class="amigos-menu__navbar">';
 		echo '<nav class="amigos-menu__nav" aria-label="' . esc_attr( $nav_label ) . '">';
 		foreach ( $nav as $n ) {
 			echo '<a class="amigos-menu__nav-link" href="#' . esc_attr( $n['anchor'] ) . '">' . esc_html( $n['name'] ) . '</a>';
 		}
 		echo '</nav>';
+		echo '</div>';
 	}
 
 	foreach ( $sections as $section ) {
