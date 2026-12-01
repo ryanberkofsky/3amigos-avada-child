@@ -23,12 +23,16 @@
 
 	/*
 	 * Sticky jump-nav offset.
-	 * Pin the jump-nav band just below whatever is currently fixed/sticky at
+	 * Pin the jump-nav band just below whatever is CURRENTLY fixed/sticky at
 	 * the top of the viewport (Avada's sticky header container, the WP admin
-	 * bar) — or at 0 when nothing is. Avada's header height changes with the
-	 * breakpoint, and some header modes hide/shrink it on scroll, so this is
-	 * re-measured on resize and (rAF-throttled) on scroll. Exposed as CSS
-	 * variables; the layout itself stays in CSS.
+	 * bar) — or at 0 when nothing is. Avada can change the header's height
+	 * once you scroll (sticky shrink / sticky-only containers, animated with
+	 * CSS transitions), so a value measured at the top of the page is not
+	 * trustworthy. The header is therefore measured in its live, scrolled
+	 * state: every animation frame while scrolling, for a short settle window
+	 * after scrolling stops (to catch a transition that finishes later), and
+	 * whenever a header element resizes or ends a transition. Exposed as CSS
+	 * variables; the layout itself stays in CSS (which pads in a small gap).
 	 */
 	var navbar = document.querySelector( '.amigos-menu__navbar' );
 	if ( ! navbar ) {
@@ -36,9 +40,11 @@
 	}
 	var root = document.documentElement;
 	var CANDIDATES = '#wpadminbar, .fusion-sticky-container, .fusion-header-wrapper, .fusion-header, .fusion-tb-header > *, #side-header';
+	var SETTLE_MS = 700;
 	var lastTop = -1;
 	var lastH = -1;
-	var queued = false;
+	var settleUntil = 0;
+	var rafId = 0;
 
 	function pinnedHeaderBottom() {
 		var bottom = 0;
@@ -53,16 +59,15 @@
 				continue;
 			}
 			var r = el.getBoundingClientRect();
-			// Pinned at the top edge (allowing for an admin bar above it) and visible.
-			if ( r.height > 0 && r.top <= 50 && r.bottom > 0 && r.bottom > bottom ) {
+			// Pinned at the top edge (allowing for an admin bar above it) and on screen.
+			if ( r.height > 0 && r.top <= 60 && r.bottom > 0 && r.bottom > bottom ) {
 				bottom = r.bottom;
 			}
 		}
-		return Math.round( bottom );
+		return Math.round( bottom * 100 ) / 100; // exact (fractional) edge: no seam, no overlap
 	}
 
 	function update() {
-		queued = false;
 		var top = pinnedHeaderBottom();
 		var h = navbar.offsetHeight;
 		if ( top !== lastTop ) {
@@ -74,19 +79,42 @@
 			lastH = h;
 		}
 		// Pinned state (adds the separating shadow).
-		var stuck = navbar.getBoundingClientRect().top <= top + 1 && window.scrollY > 0;
+		var stuck = window.scrollY > 0 && navbar.getBoundingClientRect().top <= top + 1;
 		navbar.classList.toggle( 'is-stuck', stuck );
 	}
 
-	function queue() {
-		if ( ! queued ) {
-			queued = true;
-			window.requestAnimationFrame( update );
+	// Measure every frame until the settle window has passed.
+	function tick() {
+		update();
+		if ( Date.now() < settleUntil ) {
+			rafId = window.requestAnimationFrame( tick );
+		} else {
+			rafId = 0;
+		}
+	}
+
+	function kick() {
+		settleUntil = Date.now() + SETTLE_MS;
+		if ( ! rafId ) {
+			rafId = window.requestAnimationFrame( tick );
 		}
 	}
 
 	update();
-	window.addEventListener( 'scroll', queue, { passive: true } );
-	window.addEventListener( 'resize', queue );
-	window.addEventListener( 'load', queue );
+	window.addEventListener( 'scroll', kick, { passive: true } );
+	window.addEventListener( 'resize', kick );
+	window.addEventListener( 'load', kick );
+	// Header shrinking/growing after a scroll, or its own animations ending.
+	document.addEventListener( 'transitionend', kick, true );
+	document.addEventListener( 'animationend', kick, true );
+	if ( window.ResizeObserver ) {
+		var ro = new window.ResizeObserver( kick );
+		var watched = document.querySelectorAll( CANDIDATES );
+		for ( var j = 0; j < watched.length; j++ ) {
+			if ( ! navbar.contains( watched[ j ] ) ) {
+				ro.observe( watched[ j ], { box: 'border-box' } );
+			}
+		}
+		ro.observe( navbar );
+	}
 }() );
