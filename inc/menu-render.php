@@ -240,6 +240,15 @@ function avada_child_render_menu( $atts ) {
 			}
 
 			echo '<li class="amigos-menu__item' . ( $has_img ? ' amigos-menu__item--has-img' : '' ) . '">';
+
+			// Inline mode: the photo comes FIRST in the source so that on phones
+			// it can float right and the description wraps around/under it
+			// (custom.css). On wider screens flex `order` puts it back on the
+			// right as a sibling column, so the visual layout is unchanged.
+			if ( $has_img && $is_inline ) {
+				echo $photo_html; // phpcs:ignore WordPress.Security.EscapingOutput -- built with esc_url/esc_attr above.
+			}
+
 			echo '<div class="amigos-menu__item-body">';
 			echo '<div class="amigos-menu__item-head">';
 
@@ -283,12 +292,6 @@ function avada_child_render_menu( $atts ) {
 			}
 
 			echo '</div>'; // .amigos-menu__item-body
-
-			// Inline mode: the photo is a permanently-visible sibling column
-			// beside the text, so the dish text keeps its own full-width block.
-			if ( $has_img && $is_inline ) {
-				echo $photo_html; // phpcs:ignore WordPress.Security.EscapingOutput -- built with esc_url/esc_attr above.
-			}
 
 			echo '</li>';
 

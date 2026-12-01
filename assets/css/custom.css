@@ -251,16 +251,36 @@
 .amigos-menu--photos-inline .amigos-menu__item--has-img {
 	display: flex;
 	align-items: flex-start;
-	gap: clamp(.75rem, 2vw, 1.1rem);
+	gap: clamp(.85rem, 2.2vw, 1.4rem);
 }
 .amigos-menu--photos-inline .amigos-menu__item--has-img .amigos-menu__item-body {
 	flex: 1 1 auto;
 	min-width: 0;
 }
+/* Photo column is sized against the dish row (%), not the viewport (vw):
+   from 820px up the items run in two columns, so a vw-based size would hit
+   its cap while each column is still narrow and squeeze the text. 40% of
+   the row keeps the text the wider element at every width. */
 .amigos-menu--photos-inline .amigos-menu__photo {
 	flex: 0 0 auto;
-	width: clamp(82px, 21vw, 112px);
+	order: 2;                     /* photo is first in the source (for the phone
+	                                 float below); keep it on the right here */
+	width: clamp(96px, 40%, 180px);
 	margin: .2rem 0 0;
+}
+/* Phones: a side-by-side column would leave the text ~160px wide. Float the
+   photo right instead, so it still sits beside the dish name but the
+   description wraps around it and runs full width underneath — the way a
+   printed menu wraps copy around a pasted-in photo. */
+@media (max-width: 600px) {
+	.amigos-menu--photos-inline .amigos-menu__item--has-img {
+		display: flow-root;       /* contain the float inside the dashed row */
+	}
+	.amigos-menu--photos-inline .amigos-menu__photo {
+		float: right;
+		width: clamp(104px, 42%, 170px);
+		margin: .15rem 0 .5rem .9rem;
+	}
 }
 .amigos-menu--photos-inline .amigos-menu__photo .amigos-menu__item-img {
 	width: 100%;
