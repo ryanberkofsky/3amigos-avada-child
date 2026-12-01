@@ -265,7 +265,7 @@
 	flex: 0 0 auto;
 	order: 2;                     /* photo is first in the source (for the phone
 	                                 float below); keep it on the right here */
-	width: clamp(96px, 40%, 180px);
+	width: clamp(110px, 44%, 220px);
 	margin: .2rem 0 0;
 }
 /* Phones: a side-by-side column would leave the text ~160px wide. Float the
@@ -278,9 +278,125 @@
 	}
 	.amigos-menu--photos-inline .amigos-menu__photo {
 		float: right;
-		width: clamp(104px, 42%, 170px);
+		width: clamp(116px, 46%, 210px);
 		margin: .15rem 0 .5rem .9rem;
 	}
+}
+
+/* ---- Enlarge on hover / tap (INLINE MODE) ----
+   The photo sits inside a <button> (reset to look like nothing). */
+.amigos-menu--photos-inline .amigos-menu__zoom {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	box-shadow: none;
+	font: inherit;
+	line-height: 0;
+	cursor: zoom-in;
+	-webkit-appearance: none;
+	appearance: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.amigos-menu--photos-inline .amigos-menu__zoom:focus-visible {
+	outline: 3px solid var(--am-teal);
+	outline-offset: 3px;
+}
+/* Desktop only (real hover + fine pointer): scale ~1.6x in place. transform
+   never reflows, so nothing around it moves. Grow from the RIGHT edge so the
+   enlarged photo extends over its own dish text and can never run off the
+   page or the menu card; the hovered photo is lifted above neighbouring rows. */
+@media (hover: hover) and (pointer: fine) {
+	.amigos-menu--photos-inline .amigos-menu__zoom .amigos-menu__item-img {
+		transform-origin: 100% 50%;
+		transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s ease, filter .3s ease;
+	}
+	.amigos-menu--photos-inline .amigos-menu__photo:hover,
+	.amigos-menu--photos-inline .amigos-menu__photo:focus-within {
+		position: relative;
+		z-index: 30;
+	}
+	.amigos-menu--photos-inline .amigos-menu__zoom:hover .amigos-menu__item-img,
+	.amigos-menu--photos-inline .amigos-menu__zoom:focus-visible .amigos-menu__item-img {
+		transform: scale(1.6);
+		box-shadow: 0 22px 44px -14px rgba(80, 8, 35, .5);
+	}
+	.amigos-menu--photos-inline .amigos-menu__zoom:hover .amigos-menu__item-img--cutout,
+	.amigos-menu--photos-inline .amigos-menu__zoom:focus-visible .amigos-menu__item-img--cutout {
+		box-shadow: none;
+		filter: drop-shadow(0 16px 20px rgba(80, 8, 35, .38));
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.amigos-menu--photos-inline .amigos-menu__zoom .amigos-menu__item-img { transition: none; }
+}
+
+/* Larger view (native popover: top layer, Esc / tap-outside closes). */
+.amigos-menu__zoom-pop {
+	width: min(92vw, 680px);
+	max-height: 92vh;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	overflow: visible;
+}
+.amigos-menu__zoom-pop::backdrop {
+	background: rgba(42, 35, 32, .72);
+	-webkit-backdrop-filter: blur(2px);
+	backdrop-filter: blur(2px);
+}
+.amigos-menu__zoom-fig {
+	margin: 0;
+	padding: clamp(.8rem, 3vw, 1.4rem);
+	background: #fdf8f2;
+	border-radius: 18px;
+	box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .55);
+}
+.amigos-menu__zoom-fig img {
+	display: block;
+	width: 100%;
+	max-height: 74vh;
+	object-fit: contain;
+	border-radius: 12px;
+}
+.amigos-menu__zoom-fig--cutout img {
+	border-radius: 0;
+	filter: drop-shadow(0 10px 14px rgba(80, 8, 35, .3));
+}
+.amigos-menu__zoom-fig figcaption {
+	margin: .7rem 0 0;
+	font-family: "Poppins", sans-serif;
+	font-weight: 700;
+	font-size: 1.05rem;
+	text-align: center;
+	color: #2a2320;
+}
+.amigos-menu__zoom-close {
+	position: absolute;
+	top: -14px;
+	right: -14px;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #d81b60;
+	color: #fff;
+	font-size: 28px;
+	line-height: 44px;
+	cursor: pointer;
+	box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .5);
+}
+.amigos-menu__zoom-close:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 2px;
+}
+@media (max-width: 600px) {
+	.amigos-menu__zoom-close { top: 8px; right: 8px; }
 }
 .amigos-menu--photos-inline .amigos-menu__photo .amigos-menu__item-img {
 	width: 100%;
@@ -313,11 +429,11 @@
 	border: 0;
 	border-radius: 0;
 	box-shadow: none;
-	/* Cut-outs carry their own whitespace, so run them slightly larger than a
-	   framed photo to keep the optical size consistent down the column. */
-	width: 112%;
+	/* Cut-out PNGs are trimmed to their content (small safety pad), so they
+	   fill the same box as a framed photo — no oversizing needed. */
+	width: 100%;
 	max-width: none;
-	margin: -4px 0 0 -6%;
+	margin: 0;
 }
 .amigos-menu__item-price {
 	font-family: "Anton", sans-serif;

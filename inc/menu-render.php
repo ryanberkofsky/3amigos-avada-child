@@ -224,10 +224,13 @@ function avada_child_render_menu( $atts ) {
 				$mime      = ! empty( $image['mime_type'] ) ? $image['mime_type'] : '';
 				$is_cutout = ( 'image/png' === $mime )
 					|| ( '' === $mime && preg_match( '/\.png$/i', (string) $image['url'] ) );
-				// Serve a resized version, not the full-size upload (photos
-				// display small — full uploads can be several MB).
+				// Serve a resized version, not the full-size upload. If the file
+				// is too small to have a medium_large/large size (cut-outs that
+				// were trimmed to their content can be < 768px wide), use the
+				// full file — it is small anyway — rather than the 300px
+				// "medium", which looks soft at the enlarged hover size.
 				$img_src = $image['url'];
-				foreach ( array( 'medium_large', 'large', 'medium' ) as $sz ) {
+				foreach ( array( 'medium_large', 'large' ) as $sz ) {
 					if ( ! empty( $image['sizes'][ $sz ] ) ) {
 						$img_src = $image['sizes'][ $sz ];
 						break;
@@ -235,7 +238,29 @@ function avada_child_render_menu( $atts ) {
 				}
 				$img_class   = 'amigos-menu__item-img' . ( $is_cutout ? ' amigos-menu__item-img--cutout' : '' );
 				$photo_html  = '<div class="amigos-menu__photo" id="' . esc_attr( $photo_id ) . '">';
-				$photo_html .= '<img class="' . esc_attr( $img_class ) . '" src="' . esc_url( $img_src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+				if ( $is_inline ) {
+					// Enlarge: the photo is a real button. Desktop hover/focus
+					// scales it in place (CSS transform, so nothing reflows);
+					// click/tap/Enter opens a native popover with a larger view
+					// — no JS, Esc and tap-outside close it, and it renders in
+					// the browser top layer so it can never be clipped.
+					$zoom_id    = $photo_id . '-zoom';
+					$zoom_src   = ! empty( $image['sizes']['large'] ) ? $image['sizes']['large'] : $image['url'];
+					$zoom_label = ( 'en' === $lang ) ? 'Enlarge photo: ' . $item_name : 'Agrandir la photo : ' . $item_name;
+					$close_lbl  = ( 'en' === $lang ) ? 'Close' : 'Fermer';
+					$photo_html .= '<button type="button" class="amigos-menu__zoom" popovertarget="' . esc_attr( $zoom_id ) . '" aria-label="' . esc_attr( $zoom_label ) . '">';
+					$photo_html .= '<img class="' . esc_attr( $img_class ) . '" src="' . esc_url( $img_src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+					$photo_html .= '</button>';
+					$photo_html .= '<div class="amigos-menu__zoom-pop" id="' . esc_attr( $zoom_id ) . '" popover>';
+					$photo_html .= '<figure class="amigos-menu__zoom-fig' . ( $is_cutout ? ' amigos-menu__zoom-fig--cutout' : '' ) . '">';
+					$photo_html .= '<img src="' . esc_url( $zoom_src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+					$photo_html .= '<figcaption>' . esc_html( $item_name ) . '</figcaption>';
+					$photo_html .= '</figure>';
+					$photo_html .= '<button type="button" class="amigos-menu__zoom-close" popovertarget="' . esc_attr( $zoom_id ) . '" popovertargetaction="hide" aria-label="' . esc_attr( $close_lbl ) . '"><span aria-hidden="true">&times;</span></button>';
+					$photo_html .= '</div>';
+				} else {
+					$photo_html .= '<img class="' . esc_attr( $img_class ) . '" src="' . esc_url( $img_src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+				}
 				$photo_html .= '</div>';
 			}
 
