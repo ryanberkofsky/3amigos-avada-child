@@ -102,6 +102,63 @@ function avada_child_menu_parse_price( $raw ) {
 	return '';
 }
 
+/**
+ * Split a description that ends in a pipe-separated options line (fillings,
+ * sauces, add-ons) into the lead text and the list of options.
+ *
+ * The data keeps the printed-menu form, e.g.
+ *   "… Servies avec riz, salade et haricots frits. Chili con Carne | Légumes | Bœuf haché"
+ *   "… sauce rouge épicée. AJOUTEZ : Guacamole | Poulet | Bœuf haché"
+ * The options line is everything after the last sentence/label boundary
+ * (". ", ": ", ") ", "! ", "? ") that precedes the first "|". A label such as
+ * "AJOUTEZ :" or "Fillings:" stays at the end of the lead text.
+ * Display only: the stored text (and the JSON-LD description) is unchanged.
+ *
+ * @param string $text Raw description.
+ * @return array{0:string,1:string[]} Lead text ('' if none) and options (empty if no options line).
+ */
+function avada_child_menu_split_options( $text ) {
+	$text  = (string) $text;
+	$first = strpos( $text, '|' );
+	if ( false === $first ) {
+		return array( $text, array() );
+	}
+	$before = substr( $text, 0, $first );
+	$cut    = 0;
+	foreach ( array( '. ', ': ', ') ', '! ', '? ' ) as $boundary ) {
+		$p = strrpos( $before, $boundary );
+		if ( false !== $p && $p + strlen( $boundary ) > $cut ) {
+			$cut = $p + strlen( $boundary );
+		}
+	}
+	$options = array_values( array_filter( array_map( 'trim', explode( '|', substr( $text, $cut ) ) ), 'strlen' ) );
+	if ( count( $options ) < 2 ) {
+		return array( $text, array() );
+	}
+	return array( rtrim( substr( $text, 0, $cut ) ), $options );
+}
+
+/**
+ * Echo a description paragraph, with any trailing options line as a bulleted list.
+ *
+ * @param string $text      Raw description.
+ * @param string $p_class   Class for the lead paragraph.
+ * @param string $ul_class  Extra class for the options list.
+ */
+function avada_child_menu_echo_desc( $text, $p_class, $ul_class = '' ) {
+	list( $lead, $options ) = avada_child_menu_split_options( $text );
+	if ( '' !== $lead ) {
+		echo '<p class="' . esc_attr( $p_class ) . '">' . esc_html( $lead ) . '</p>';
+	}
+	if ( $options ) {
+		echo '<ul class="amigos-menu__options' . ( $ul_class ? ' ' . esc_attr( $ul_class ) : '' ) . '">';
+		foreach ( $options as $option ) {
+			echo '<li>' . esc_html( $option ) . '</li>';
+		}
+		echo '</ul>';
+	}
+}
+
 function avada_child_render_menu( $atts ) {
 	$atts = shortcode_atts(
 		array(
@@ -158,11 +215,19 @@ function avada_child_render_menu( $atts ) {
 		// Sticky band (opaque, full card width) wrapping the scrollable pill
 		// row; pinned just below Avada's sticky header (see menu.js / CSS).
 		echo '<div class="amigos-menu__navbar">';
+		echo '<div class="amigos-menu__navwrap">';
 		echo '<nav class="amigos-menu__nav" aria-label="' . esc_attr( $nav_label ) . '">';
 		foreach ( $nav as $n ) {
 			echo '<a class="amigos-menu__nav-link" href="#' . esc_attr( $n['anchor'] ) . '">' . esc_html( $n['name'] ) . '</a>';
 		}
 		echo '</nav>';
+		// Large scroll arrows for the pill row (shown by menu.js only when the
+		// row overflows in that direction; the native scrollbar is hidden).
+		$prev_lbl = ( 'en' === $lang ) ? 'Previous categories' : 'Catégories précédentes';
+		$next_lbl = ( 'en' === $lang ) ? 'More categories' : 'Autres catégories';
+		echo '<button type="button" class="amigos-menu__nav-arrow amigos-menu__nav-arrow--prev" aria-label="' . esc_attr( $prev_lbl ) . '" hidden><span aria-hidden="true"></span></button>';
+		echo '<button type="button" class="amigos-menu__nav-arrow amigos-menu__nav-arrow--next" aria-label="' . esc_attr( $next_lbl ) . '" hidden><span aria-hidden="true"></span></button>';
+		echo '</div>';
 		echo '</div>';
 	}
 
@@ -177,13 +242,22 @@ function avada_child_render_menu( $atts ) {
 
 		$items_schema = array();
 
+		$panel_id = $anchor . '-panel';
 		echo '<section class="amigos-menu__section" id="' . esc_attr( $anchor ) . '">';
-		echo '<h2 class="amigos-menu__section-title">' . esc_html( $name ) . '</h2>';
+		// The pink band is a disclosure button (expanded on load): menu.js
+		// collapses/expands the panel below it. Name stays inside the <h2>.
+		echo '<h2 class="amigos-menu__section-title">';
+		echo '<button type="button" class="amigos-menu__section-toggle" aria-expanded="true" aria-controls="' . esc_attr( $panel_id ) . '">';
+		echo '<span class="amigos-menu__section-name">' . esc_html( $name ) . '</span>';
+		echo '<span class="amigos-menu__chevron" aria-hidden="true"></span>';
+		echo '</button>';
+		echo '</h2>';
 		// Decorative multi-colour Aztec greca divider (image, cropped from the
 		// printed PNG menu). Purely presentational — no SEO cost.
 		echo '<div class="amigos-menu__greca" role="presentation"></div>';
+		echo '<div class="amigos-menu__section-panel" id="' . esc_attr( $panel_id ) . '">';
 		if ( '' !== $desc ) {
-			echo '<p class="amigos-menu__section-desc">' . esc_html( $desc ) . '</p>';
+			avada_child_menu_echo_desc( $desc, 'amigos-menu__section-desc', 'amigos-menu__options--section' );
 		}
 
 		echo '<ul class="amigos-menu__items">';
@@ -299,7 +373,7 @@ function avada_child_render_menu( $atts ) {
 			echo '</div>'; // .amigos-menu__item-head
 
 			if ( '' !== $item_desc ) {
-				echo '<p class="amigos-menu__item-desc">' . esc_html( $item_desc ) . '</p>';
+				avada_child_menu_echo_desc( $item_desc, 'amigos-menu__item-desc' );
 			}
 			// Customer-facing diet/allergen note — HTML only, deliberately NOT
 			// emitted as schema suitableForDiet (these are conditional notes).
@@ -354,6 +428,7 @@ function avada_child_render_menu( $atts ) {
 			$items_schema[] = $item_schema;
 		}
 		echo '</ul>';
+		echo '</div>'; // .amigos-menu__section-panel
 		echo '</section>';
 
 		$section_schema = array(

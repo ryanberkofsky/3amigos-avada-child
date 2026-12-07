@@ -1,9 +1,10 @@
 /**
- * 3 Amigos menu — per-dish photo toggle.
+ * 3 Amigos menu — per-dish photo toggle, collapsible sections, jump-nav
+ * scroll arrows and sticky offset.
  *
- * Progressive enhancement: the dish name, description and the photo are all
- * already in the HTML. This only toggles the photo panel's collapsed state and
- * keeps ARIA in sync. Buttons are keyboard-operable natively (Enter / Space).
+ * Progressive enhancement: all menu content is already in the HTML. This only
+ * toggles collapsed states and keeps ARIA in sync. Buttons are
+ * keyboard-operable natively (Enter / Space).
  */
 ( function () {
 	'use strict';
@@ -20,6 +21,117 @@
 			panel.classList.toggle( 'is-open', ! expanded );
 		}
 	} );
+
+	/*
+	 * Collapsible sections.
+	 * Each pink section band is a <button aria-expanded aria-controls> inside
+	 * the <h2> (Enter / Space work natively). Sections render expanded; a
+	 * collapsed panel gets hidden="until-found", so browser find-in-page can
+	 * still reveal it (the beforematch event re-syncs the button).
+	 */
+	function sectionToggle( section ) {
+		return section ? section.querySelector( '.amigos-menu__section-toggle' ) : null;
+	}
+
+	function setSectionOpen( section, open ) {
+		var btn = sectionToggle( section );
+		if ( ! btn ) {
+			return;
+		}
+		var panel = document.getElementById( btn.getAttribute( 'aria-controls' ) );
+		btn.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		section.classList.toggle( 'is-collapsed', ! open );
+		if ( panel ) {
+			if ( open ) {
+				panel.removeAttribute( 'hidden' );
+			} else {
+				panel.setAttribute( 'hidden', 'until-found' );
+			}
+		}
+	}
+
+	// Expand the menu section a #hash points at (if it is collapsed).
+	function openSectionForHash( hash ) {
+		if ( ! hash || hash.length < 2 ) {
+			return null;
+		}
+		var target = null;
+		try {
+			target = document.getElementById( decodeURIComponent( hash.slice( 1 ) ) );
+		} catch ( err ) {
+			return null;
+		}
+		var section = target && target.closest ? target.closest( '.amigos-menu__section' ) : null;
+		if ( section && section.classList.contains( 'is-collapsed' ) ) {
+			setSectionOpen( section, true );
+		}
+		return section;
+	}
+
+	document.addEventListener( 'click', function ( e ) {
+		if ( ! e.target.closest ) {
+			return;
+		}
+		var btn = e.target.closest( '.amigos-menu__section-toggle' );
+		if ( btn ) {
+			var section = btn.closest( '.amigos-menu__section' );
+			setSectionOpen( section, btn.getAttribute( 'aria-expanded' ) !== 'true' );
+			return;
+		}
+		// Jump-nav: expand the target first; the browser's own anchor jump runs
+		// after this handler, so it scrolls to the expanded section, using the
+		// section's scroll-margin-top (sticky header + nav band offset).
+		var link = e.target.closest( '.amigos-menu__nav-link' );
+		if ( link ) {
+			openSectionForHash( link.hash );
+		}
+	} );
+
+	document.addEventListener( 'beforematch', function ( e ) {
+		var section = e.target.closest ? e.target.closest( '.amigos-menu__section' ) : null;
+		if ( section ) {
+			setSectionOpen( section, true );
+		}
+	}, true );
+
+	// Links from elsewhere (/menu/#tacos) or the back button. Expanding only
+	// grows the target below its own heading, so the browser's jump still lands.
+	window.addEventListener( 'hashchange', function () {
+		openSectionForHash( window.location.hash );
+	} );
+	openSectionForHash( window.location.hash );
+
+	/*
+	 * Jump-nav scroll arrows: big prev/next buttons over the ends of the pill
+	 * row, each shown only while the row can scroll further that way.
+	 */
+	( function () {
+		var nav = document.querySelector( '.amigos-menu__nav' );
+		var prev = document.querySelector( '.amigos-menu__nav-arrow--prev' );
+		var next = document.querySelector( '.amigos-menu__nav-arrow--next' );
+		if ( ! nav || ! prev || ! next ) {
+			return;
+		}
+		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+		function sync() {
+			var max = nav.scrollWidth - nav.clientWidth;
+			prev.hidden = nav.scrollLeft <= 2;
+			next.hidden = nav.scrollLeft >= max - 2;
+		}
+		function step( dir ) {
+			nav.scrollBy( { left: dir * Math.max( 120, nav.clientWidth * 0.7 ), behavior: reduce ? 'auto' : 'smooth' } );
+		}
+		prev.addEventListener( 'click', function () { step( -1 ); } );
+		next.addEventListener( 'click', function () { step( 1 ); } );
+		nav.addEventListener( 'scroll', sync, { passive: true } );
+		window.addEventListener( 'resize', sync );
+		window.addEventListener( 'load', sync );
+		if ( window.ResizeObserver ) {
+			new window.ResizeObserver( sync ).observe( nav );
+		}
+		sync();
+	}() );
 
 	/*
 	 * Sticky jump-nav offset.

@@ -5,7 +5,7 @@
 /* ---------- Crawlable HTML menu ([amigos_menu]) ----------
    Light reading surface (warm off-white) with dark text for AA contrast;
    brand pink #D81B60 + teal #00897B used only as ACCENTS: category header
-   bands, Aztec "greca" step-fret dividers, teal cross bullets. Anton display
+   bands, Aztec "greca" step-fret dividers, teal option bullets. Anton display
    headings, Poppins body.                                          */
 .amigos-menu {
 	--am-pink: #d81b60;
@@ -76,13 +76,17 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 .amigos-menu__navbar.is-stuck {
 	box-shadow: 0 1px 0 var(--am-line), 0 10px 18px -12px rgba(80, 8, 35, .4);
 }
+.amigos-menu__navwrap {
+	position: relative;           /* positioning context for the scroll arrows */
+}
 .amigos-menu__nav {
 	display: flex;
 	flex-wrap: nowrap;
 	overflow-x: auto;
 	-webkit-overflow-scrolling: touch;
-	scrollbar-width: thin;
-	scrollbar-color: var(--am-pink) transparent;
+	/* The native scrollbar (and its tiny end arrows on Windows) is replaced by
+	   the large arrow buttons below; touch / trackpad scrolling still works. */
+	scrollbar-width: none;
 	gap: .5rem;
 	margin: 0;
 	padding: .7rem .8rem;
@@ -91,8 +95,48 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	border: 1px solid var(--am-line);
 	box-shadow: 0 8px 18px -12px rgba(80, 8, 35, .45);
 }
-.amigos-menu__nav::-webkit-scrollbar { height: 6px; }
-.amigos-menu__nav::-webkit-scrollbar-thumb { background: var(--am-pink); border-radius: 999px; }
+.amigos-menu__nav::-webkit-scrollbar { display: none; }
+
+/* Large scroll arrows over the ends of the pill row (menu.js shows each one
+   only while the row can scroll further in that direction). */
+.amigos-menu__nav-arrow {
+	position: absolute;
+	top: 50%;
+	z-index: 2;
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--am-pink);
+	color: #fff;
+	cursor: pointer;
+	transform: translateY(-50%);
+	box-shadow: 0 0 0 6px #fff, 0 6px 14px -4px rgba(80, 8, 35, .55);  /* white halo hides pills beneath */
+	-webkit-appearance: none;
+	appearance: none;
+	line-height: 0;
+}
+.amigos-menu__nav-arrow[hidden] { display: none; }
+.amigos-menu__nav-arrow--prev { left: 4px; }
+.amigos-menu__nav-arrow--next { right: 4px; }
+.amigos-menu__nav-arrow:hover { background: var(--am-pink-deep); }
+.amigos-menu__nav-arrow:focus-visible {
+	outline: 3px solid var(--am-teal);
+	outline-offset: 2px;
+}
+/* Chevron drawn with borders (white, ~14px). */
+.amigos-menu__nav-arrow span {
+	display: block;
+	width: 13px;
+	height: 13px;
+	margin: 0 auto;
+	border: solid #fff;
+	border-width: 0 3.5px 3.5px 0;
+}
+.amigos-menu__nav-arrow--next span { transform: translateX(-2px) rotate(-45deg); }
+.amigos-menu__nav-arrow--prev span { transform: translateX(2px) rotate(135deg); }
 .amigos-menu__nav-link {
 	white-space: nowrap;
 	display: inline-block;
@@ -133,11 +177,61 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	color: #fff !important;              /* 4.95:1 on the pink band */
 	text-align: center;
 	margin: 0 0 .55rem;
-	padding: .5em 1.1rem;
+	padding: 0;                          /* the toggle button fills the band */
 	background: var(--am-pink);
 	border-radius: 12px;
 	box-shadow: 0 6px 16px -8px rgba(176, 20, 80, .6);
 }
+/* The whole band is the expand/collapse button (see menu.js). Reset every
+   inherited button style so it looks exactly like the old heading band. */
+.amigos-menu h2.amigos-menu__section-title .amigos-menu__section-toggle {
+	position: relative;
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: .5em 2.6rem;                /* room for the chevron, text stays centred */
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	line-height: inherit;
+	text-align: center;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+.amigos-menu h2.amigos-menu__section-title .amigos-menu__section-toggle:hover {
+	background: rgba(0, 0, 0, .06);
+}
+.amigos-menu h2.amigos-menu__section-title .amigos-menu__section-toggle:focus-visible {
+	outline: 3px solid var(--am-teal);
+	outline-offset: 3px;
+}
+/* Chevron: points down when expanded, right when collapsed. */
+.amigos-menu__chevron {
+	position: absolute;
+	right: 1.1rem;
+	top: 50%;
+	width: .42em;
+	height: .42em;
+	margin-top: -.3em;
+	border: solid #fff;
+	border-width: 0 .1em .1em 0;
+	transform: rotate(45deg);
+	transition: transform .2s ease;
+}
+.amigos-menu__section.is-collapsed .amigos-menu__chevron {
+	transform: rotate(-45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+	.amigos-menu__chevron { transition: none; }
+}
+.amigos-menu__section.is-collapsed { margin-bottom: 1.25rem; }
+.amigos-menu__section.is-collapsed .amigos-menu__greca { margin-bottom: 0; }
 /* Real multi-colour Aztec greca divider, cropped from the printed PNG menu
    (assets/img/greca-divider.png — a seamless 2-period tile). Decorative. */
 .amigos-menu__greca {
@@ -200,22 +294,17 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	font-weight: 700;
 	color: var(--am-ink) !important;     /* ~13:1 on cream */
 	margin: 0;
-	padding-left: 1.6rem;
 	position: relative;
 }
-/* Teal Aztec cross bullet before each dish (decorative). In toggle mode the
-   photo button takes over this slot on dishes that have a photo. */
-.amigos-menu h3.amigos-menu__item-name::before {
-	content: "";
-	position: absolute;
-	left: 0;
-	top: .28em;
-	width: 15px;
-	height: 15px;
-	background: var(--am-cross) no-repeat center / contain;
-}
-.amigos-menu--photos-toggle .amigos-menu__item--has-img h3.amigos-menu__item-name::before {
-	content: none;
+/* No decorative bullet before dish names (the old teal "+" cross read as an
+   add-to-cart / expand control). Text runs flush left. In TOGGLE photo mode
+   only, dishes with a photo keep a left gutter for the photo button. */
+.amigos-menu--photos-toggle .amigos-menu__item--has-img h3.amigos-menu__item-name,
+.amigos-menu--photos-toggle .amigos-menu__item--has-img .amigos-menu__item-desc,
+.amigos-menu--photos-toggle .amigos-menu__item--has-img .amigos-menu__options,
+.amigos-menu--photos-toggle .amigos-menu__item--has-img .amigos-menu__item-note,
+.amigos-menu--photos-toggle .amigos-menu__item--has-img .amigos-menu__item-tags {
+	padding-left: 1.6rem;
 }
 
 /* ---- Photo toggle (dishes WITH a photo) ---- */
@@ -475,15 +564,58 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 }
 .amigos-menu__item-desc {
 	margin: .35rem 0 0;
-	padding-left: 1.6rem;
 	color: var(--am-body);               /* ~9:1 on cream */
 	font-size: .93rem;
 	line-height: 1.5;
 }
+/* Fillings / sauces / add-ons: the description's trailing "A | B | C" line,
+   rendered as a bulleted list (menu-render.php; stored text unchanged). */
+.amigos-menu__options {
+	list-style: none;
+	margin: .35rem 0 0;
+	padding: 0;
+	color: var(--am-body);
+	font-size: .93rem;
+	line-height: 1.45;
+}
+/* Avada gives every <p> a 20px bottom margin. When a description is followed
+   by its options list, move that gap below the list instead, so the list
+   reads as part of the description and the diet note keeps its spacing. */
+.amigos-menu .amigos-menu__item-body > p.amigos-menu__item-desc:has(+ ul.amigos-menu__options) {
+	margin-bottom: 0;
+}
+.amigos-menu .amigos-menu__item-body > ul.amigos-menu__options {
+	margin: .3rem 0 20px;
+}
+.amigos-menu__options li {
+	position: relative;
+	margin: 0;
+	padding: 0 0 0 1rem;
+}
+.amigos-menu__options li::before {
+	content: "";
+	position: absolute;
+	left: .2rem;
+	top: .6em;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--am-teal);
+}
+/* Section-level list (under the centred italic section note): keep the list
+   left-aligned but centre the block itself. */
+.amigos-menu__section-panel > .amigos-menu__options--section {
+	display: table;
+	margin: -.9rem auto 1.5rem;
+	color: var(--am-muted);
+	font-style: italic;
+}
+.amigos-menu__section-panel > .amigos-menu__section-desc + .amigos-menu__options--section {
+	margin-top: -1rem;
+}
 /* Diet/allergen legend note — subtle italic tag. */
 .amigos-menu__item-note {
 	margin: .35rem 0 0;
-	padding-left: 1.6rem;
 	font-size: .8rem;
 	font-style: italic;
 	color: var(--am-muted);              /* ~5.4:1 on cream */
@@ -496,7 +628,7 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	flex-wrap: wrap;
 	gap: .4rem;
 	margin: .55rem 0 0;
-	padding: 0 0 0 1.6rem;
+	padding: 0;
 }
 .amigos-menu__tag {
 	font-size: .68rem;
@@ -512,11 +644,6 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 .amigos-menu__tag--vegetarien,
 .amigos-menu__tag--vegan { background: var(--am-teal); color: #fff; }
 .amigos-menu__tag--populaire { background: #e0a516; color: #3a2a00; }
-
-@media (max-width: 600px) {
-	.amigos-menu__nav { scrollbar-width: none; }
-	.amigos-menu__nav::-webkit-scrollbar { display: none; }
-}
 
 /* ---------- Location page ([amigos_location]) ----------
    Shares the menu's brand language: cream paper card, pink + teal accents,
