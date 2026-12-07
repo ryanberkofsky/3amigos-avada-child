@@ -1670,3 +1670,61 @@ h1.amigos-page-title {
 	font-size: 1.1rem;
 	color: #453b33;
 }
+
+/* ---------- Back-to-top button (menu pages) ----------
+   Round brand-pink button with a white up-chevron, same look as the pill-row
+   nav arrows. Fixed bottom-right, stacked ABOVE the chat launcher (22px +
+   ~50px launcher + 14px gap). Hidden (and unfocusable) until menu.js adds
+   .is-visible after about one viewport of scrolling. */
+.amigos-totop {
+	position: fixed;
+	right: 22px;
+	bottom: 86px;
+	z-index: 99998;               /* just under the chat launcher/panel */
+	width: 48px;
+	height: 48px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #d81b60;
+	color: #fff;
+	cursor: pointer;
+	line-height: 0;
+	box-shadow: 0 0 0 4px #fff, 0 8px 18px -6px rgba(80, 8, 35, .6);
+	-webkit-appearance: none;
+	appearance: none;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(8px);
+	transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+}
+.amigos-totop.is-visible {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition: opacity .25s ease, transform .25s ease, visibility 0s;
+}
+.amigos-totop:hover { background: #b01450; }
+.amigos-totop:focus-visible {
+	outline: 3px solid #00897b;
+	outline-offset: 3px;
+}
+.amigos-totop span {
+	display: block;
+	width: 13px;
+	height: 13px;
+	margin: 0 auto;
+	border: solid #fff;
+	border-width: 0 3.5px 3.5px 0;
+	transform: translateY(3px) rotate(-135deg);
+}
+/* Get out of the way while the chat panel is open (it rises from ~88px). */
+body:has(.amigos-bot.is-open) .amigos-totop { opacity: 0; visibility: hidden; }
+/* One back-to-top per page: hide Avada's own #toTop where ours exists. */
+body:has(.amigos-totop) #toTop.fusion-top-top-link { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+	.amigos-totop, .amigos-totop.is-visible { transition: none; transform: none; }
+}
+/* Programmatic focus target after "back to top" (no ring for a non-control). */
+h1.amigos-page-title:focus { outline: none; }

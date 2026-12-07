@@ -426,3 +426,41 @@
 		ro.observe( navbar );
 	}
 }() );
+
+/**
+ * Back-to-top button: moved to <body> (so position:fixed is never trapped by
+ * a transformed builder container), shown after ~one viewport of scrolling,
+ * scrolls to the top smoothly (instantly with prefers-reduced-motion), then
+ * moves focus to the page heading so keyboard users land at the top too.
+ */
+( function () {
+	var btn = document.querySelector( '.amigos-totop' );
+	if ( ! btn ) {
+		return;
+	}
+	document.body.appendChild( btn );
+	var reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+	var ticking = false;
+	function update() {
+		ticking = false;
+		btn.classList.toggle( 'is-visible', window.pageYOffset > window.innerHeight * 0.9 );
+	}
+	window.addEventListener( 'scroll', function () {
+		if ( ! ticking ) {
+			ticking = true;
+			window.requestAnimationFrame( update );
+		}
+	}, { passive: true } );
+	window.addEventListener( 'resize', update );
+	update();
+	btn.addEventListener( 'click', function () {
+		window.scrollTo( { top: 0, behavior: reduce.matches ? 'auto' : 'smooth' } );
+		var target = document.querySelector( 'h1.amigos-page-title' ) || document.querySelector( '.amigos-menu' );
+		if ( target ) {
+			if ( ! target.hasAttribute( 'tabindex' ) ) {
+				target.setAttribute( 'tabindex', '-1' );
+			}
+			target.focus( { preventScroll: true } );
+		}
+	} );
+}() );

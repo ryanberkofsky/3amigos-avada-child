@@ -605,6 +605,10 @@ function avada_child_render_menu( $atts ) {
 	echo '</div>'; // .amigos-menu__layout
 	echo '</div>'; // .amigos-menu
 
+	// Floating "back to top" button (menu.js moves it to <body> and shows it
+	// after ~one viewport of scrolling). Not rendered by the hub shortcode.
+	echo '<button type="button" class="amigos-totop" aria-label="' . esc_attr( ( 'en' === $lang ) ? 'Back to top' : 'Retour en haut' ) . '"><span aria-hidden="true"></span></button>';
+
 	// --- Emit the Menu JSON-LD graph ---
 	if ( $menu_sections_schema ) {
 		$menu_schema = array(
