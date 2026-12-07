@@ -20,7 +20,7 @@ Match names and descriptions verbatim. FR and EN as WPML pairs. 12 dishes, same 
 
 **2. Fiesta Nachos / Fiesta Nachos**
 - EN: Roasted corn nacho chips topped with black beans, corn, pickled jalapeños, red sauce, sour cream, panela cheese and guacamole. A delicious fiesta in your mouth.
-- FR: Croustilles de tortillas de maïs grillés garnies des haricots noirs, maïs, jalapeños marinés, sauce rouge, crème sure, fromage panela et guacamole. Une délicieuse fiesta en bouche!
+- FR: Croustilles de tortillas de maïs grillés garnies de haricots noirs, maïs, jalapeños marinés, sauce rouge, crème sure, fromage panela et guacamole. Une délicieuse fiesta en bouche !
 
 **3. Taco and Fries / Taco et frites**
 - EN: Two crispy corn or soft flour tortillas filled with cabbage mix, Pico de Gallo, cheese and red sauce. Served with fries.
@@ -62,16 +62,17 @@ Match names and descriptions verbatim. FR and EN as WPML pairs. 12 dishes, same 
 
 **11. Mexican Quinoa Bowl / Bol de quinoa à la mexicaine**
 - EN: Quinoa, lettuce, grilled chicken, avocado, shredded carrots, green peas, corn, cucumber, green onions, drizzled with honey mustard dressing. Fresh and flavorful!
-- FR: Quinoa, poulet grillé, avocat, carottes râpées, pois verts, maïs, concombre, oignons verts, nappé de vinaigrette miel-moutarde. Frais et savoureux!
+- FR: Quinoa, poulet grillé, avocat, carottes râpées, pois verts, maïs, concombre, oignons verts, nappé de vinaigrette miel-moutarde. Frais et savoureux !
 
 **12. Chipotle Chicken / Poulet Chipotle**
 - EN: Grilled chipotle chicken on a bed of mexican rice with apple coleslaw, pico de gallo, black beans, corn, diced cucumber, guacamole and fried jalapeños.
   - Choose your sauce: salsa verde, ancho chile, or honey sauce.
 - FR: Poulet chipotle grillé sur un lit de riz mexicain accompagné d'une salade de chou aux pommes, pico de gallo, haricots noirs, maïs, concombre en dés, guacamole et jalapeños frits.
-  - Choisissez votre sauce: salsa verde, ancho chile ou sauce au miel.
+  - Choisissez votre sauce : salsa verde, ancho chile ou sauce au miel.
 
 ---
 
 ## Notes
 - Photos: 7 lunch dishes have a photo in 04_Lunch Menu (importing). Grilled Chicken Wrap and Steak Wrap have no photo and need shooting.
+- French corrected from the document on these 3 items (Fiesta Nachos, Bol de quinoa à la mexicaine, Poulet Chipotle); the site and this file use the corrected Quebec French, not the document's wording.
 - "Important Information" page in the document is the gluten-sensitivity symbol legend only, matching the main menu. No lunch-specific location data.
