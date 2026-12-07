@@ -14,6 +14,8 @@ Authoritative drinks list from the client's official menu docs (Nov 2026). Recon
 
 **Wine list updated** (new bottles: Concha y Toro, Murviedro Monastrell, La Mascota, Les 4 jeudis, Lumina Ruffino). **Tequila list updated** (Cazadores + Teremana added). **Shooters:** keep "Blowjob" OMITTED on the live site per earlier decision. Beer unchanged.
 
+**⚑ Update 2026-12-07:** **Wine** (all four sub-sections) and **Shooters** were REMOVED from the live web menu per client feedback 2026-12-07 (item #4). They stay in this doc for record only; see the notes under those section headings. Do not re-add them in a reconcile.
+
 Match names + descriptions verbatim. FR and EN as WPML pairs.
 
 ---
@@ -133,6 +135,10 @@ EN — Melon Liqueur, Triple Sec, Tequila Jose Cuervo silver, Grenadine, pineapp
 
 ## Vin / Wine
 
+> **REMOVED FROM THE LIVE WEB MENU** (FR post 949 + EN post 1927) per client feedback 2026-12-07, item #4.
+> This covers all four sub-sections below: Vin blanc / White Wine, Vin rouge / Red Wine, Rosé & Orange, Demi-bouteille / Half Bottle.
+> Kept here for record only. **Do not re-add in a future reconcile unless the client reverses this decision.**
+
 ### Vin blanc / White Wine (Maison / House — Verre, ½ L, 6 oz, 9 oz, BTL)
 - **Cliff 79 / Australie** — FR: Aromatique & rond, à associer avec nos salades. / EN: Aromatic & round, best with our Salad dish.
 - **Pinot Grigio Jackson-Triggs / Canada** — FR: Rafraîchissant, doux, équilibré, à associer avec nos salades. / EN: Refreshing, smooth, and balanced, a great match for our salads.
@@ -174,6 +180,10 @@ EN — Bacardi Silver, Soho, White Wine, Sangria Lychee Mix.
 **Gogo Sangria** — FR: Tequila Reposado, Brandy St-Remy VSOP, Vin Blanc, Mangue, Lime. / EN: Tequila Reposado, Brandy St-Remy VSOP, White Wine, Mango, Lime.
 
 ## Shooters
+
+> **REMOVED FROM THE LIVE WEB MENU** (FR post 949 + EN post 1927) per client feedback 2026-12-07, item #4.
+> Kept here for record only. **Do not re-add in a future reconcile unless the client reverses this decision.**
+
 Proper No.12 · Jameson · Jaggermeister · Zombie · Lychee bomb · Rhum blanc / White rum · Alabama Slammer · Kamikaze · Melon ball · Liquid cocaine · Vodka Polar Ice · Vodka Lime
 *(Doc also lists "Blowjob" — keep OMITTED on the live site per earlier decision.)*
 
