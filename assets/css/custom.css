@@ -177,10 +177,21 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	color: #fff !important;              /* 4.95:1 on the pink band */
 	text-align: center;
 	margin: 0 0 .55rem;
-	padding: 0;                          /* the toggle button fills the band */
+	padding: .5em 2.6rem;                /* = the mobile toggle button's padding, so adding it never shifts the band */
 	background: var(--am-pink);
 	border-radius: 12px;
 	box-shadow: 0 6px 16px -8px rgba(176, 20, 80, .6);
+}
+/* Mobile only (menu.js adds the button at <= 980px): the band holds the
+   expand/collapse button, which then carries the padding. */
+.amigos-menu h2.amigos-menu__section-title:has(> .amigos-menu__section-toggle) {
+	padding: 0;
+}
+/* Programmatic focus target after a desktop side-nav jump. */
+.amigos-menu h2.amigos-menu__section-title:focus { outline: none; }
+.amigos-menu h2.amigos-menu__section-title:focus-visible {
+	outline: 3px solid var(--am-teal);
+	outline-offset: 3px;
 }
 /* The whole band is the expand/collapse button (see menu.js). Reset every
    inherited button style so it looks exactly like the old heading band. */
@@ -260,6 +271,8 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	.amigos-menu__items { columns: 2; }
 }
 .amigos-menu__item {
+	/* Keep each dish whole in one column of the two-column layout. */
+	-webkit-column-break-inside: avoid;   /* older Safari */
 	break-inside: avoid;
 	padding: .9rem 0;
 	border-bottom: 1px dashed var(--am-line);
@@ -644,6 +657,86 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 .amigos-menu__tag--vegetarien,
 .amigos-menu__tag--vegan { background: var(--am-teal); color: #fff; }
 .amigos-menu__tag--populaire { background: #e0a516; color: #3a2a00; }
+
+/* ---- Desktop side-nav layout (> 980px) ----
+   One breakpoint, shared with menu.js: above 980px the top jump-nav band is
+   replaced by a sticky side-nav column and every section is a plain, always
+   open heading; at or below 980px nothing here applies (mobile layout). */
+.amigos-menu__sidenav { display: none; }
+@media (min-width: 981px) {
+	.amigos-menu { max-width: 1320px; }     /* room for the side column */
+	.amigos-menu__navbar { display: none; } /* top band + scroll arrows */
+	.amigos-menu__layout {
+		display: grid;
+		grid-template-columns: 210px minmax(0, 1fr);
+		gap: clamp(1.75rem, 3vw, 3rem);
+		align-items: start;
+	}
+	/* Same live header offset as the old sticky band (--amigos-sticky-top is
+	   measured by menu.js), plus the gap section headings land at. */
+	.amigos-menu__sidenav {
+		display: block;
+		position: sticky;
+		top: calc(var(--amigos-sticky-top, 0px) + 14px);
+		max-height: calc(100vh - var(--amigos-sticky-top, 0px) - 28px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(216, 27, 96, .45) transparent;
+		padding: .55rem;
+		background: #fff;
+		border: 1px solid var(--am-line);
+		border-radius: 14px;
+		box-shadow: 0 8px 18px -12px rgba(80, 8, 35, .45);
+	}
+	.amigos-menu__sidenav-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.amigos-menu__sidenav-list li { margin: 0; padding: 0; }
+	.amigos-menu__sidenav-link {
+		display: block;
+		padding: .42rem .7rem;
+		border-radius: 8px;
+		font-family: "Poppins", sans-serif;
+		font-size: .84rem;
+		font-weight: 600;
+		line-height: 1.25;
+		color: var(--am-pink-deep);
+		text-decoration: none;
+		transition: background .15s ease, color .15s ease;
+	}
+	.amigos-menu__sidenav-link:hover {
+		background: rgba(216, 27, 96, .08);
+		color: var(--am-pink-deep);
+	}
+	.amigos-menu__sidenav-link:focus-visible {
+		outline: 3px solid var(--am-teal);
+		outline-offset: 2px;
+	}
+	.amigos-menu__sidenav-link[aria-current="true"] {
+		background: var(--am-pink);
+		color: #fff;
+	}
+	/* No top band any more, so headings land just below the header. */
+	.amigos-menu__section {
+		scroll-margin-top: calc(var(--amigos-sticky-top, 0px) + 14px);
+	}
+	/* Dish columns follow the CONTENT column's width, not the viewport: one
+	   column while it is narrow (small laptops), two once there is room. */
+	.amigos-menu__content {
+		min-width: 0;
+		container-type: inline-size;
+	}
+	.amigos-menu__items { columns: auto; }
+	@container (min-width: 800px) {
+		.amigos-menu__items { columns: 2; }
+	}
+}
+@media (min-width: 981px) and (prefers-reduced-motion: reduce) {
+	.amigos-menu__sidenav-link { transition: none; }
+}
 
 /* ---------- Location page ([amigos_location]) ----------
    Shares the menu's brand language: cream paper card, pink + teal accents,

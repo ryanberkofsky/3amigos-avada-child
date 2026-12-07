@@ -231,6 +231,20 @@ function avada_child_render_menu( $atts ) {
 		echo '</div>';
 	}
 
+	// Desktop layout (> 980px): side-nav column + content column. The top band
+	// above is hidden there by CSS, and this side-nav is hidden on mobile.
+	echo '<div class="amigos-menu__layout">';
+	if ( count( $nav ) > 1 ) {
+		echo '<nav class="amigos-menu__sidenav" aria-label="' . esc_attr( $nav_label ) . '">';
+		echo '<ul class="amigos-menu__sidenav-list">';
+		foreach ( $nav as $n ) {
+			echo '<li><a class="amigos-menu__sidenav-link" href="#' . esc_attr( $n['anchor'] ) . '">' . esc_html( $n['name'] ) . '</a></li>';
+		}
+		echo '</ul>';
+		echo '</nav>';
+	}
+	echo '<div class="amigos-menu__content">';
+
 	foreach ( $sections as $section ) {
 		$name = isset( $section['section_name'] ) ? trim( $section['section_name'] ) : '';
 		if ( '' === $name ) {
@@ -244,13 +258,11 @@ function avada_child_render_menu( $atts ) {
 
 		$panel_id = $anchor . '-panel';
 		echo '<section class="amigos-menu__section" id="' . esc_attr( $anchor ) . '">';
-		// The pink band is a disclosure button (expanded on load): menu.js
-		// collapses/expands the panel below it. Name stays inside the <h2>.
-		echo '<h2 class="amigos-menu__section-title">';
-		echo '<button type="button" class="amigos-menu__section-toggle" aria-expanded="true" aria-controls="' . esc_attr( $panel_id ) . '">';
+		// The pink band is a plain heading. On mobile only (<= 980px), menu.js
+		// wraps the name in a disclosure button (aria-expanded/aria-controls +
+		// chevron) that collapses the panel below; on desktop it stays a heading.
+		echo '<h2 class="amigos-menu__section-title" data-panel="' . esc_attr( $panel_id ) . '">';
 		echo '<span class="amigos-menu__section-name">' . esc_html( $name ) . '</span>';
-		echo '<span class="amigos-menu__chevron" aria-hidden="true"></span>';
-		echo '</button>';
 		echo '</h2>';
 		// Decorative multi-colour Aztec greca divider (image, cropped from the
 		// printed PNG menu). Purely presentational — no SEO cost.
@@ -444,6 +456,8 @@ function avada_child_render_menu( $atts ) {
 		$menu_sections_schema[] = $section_schema;
 	}
 
+	echo '</div>'; // .amigos-menu__content
+	echo '</div>'; // .amigos-menu__layout
 	echo '</div>'; // .amigos-menu
 
 	// --- Emit the Menu JSON-LD graph ---

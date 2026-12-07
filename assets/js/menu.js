@@ -1,6 +1,7 @@
 /**
- * 3 Amigos menu — per-dish photo toggle, collapsible sections, jump-nav
- * scroll arrows and sticky offset.
+ * 3 Amigos menu — per-dish photo toggle, collapsible sections (mobile),
+ * desktop side-nav + scroll-spy, jump-nav scroll arrows (mobile) and the
+ * sticky header offset.
  *
  * Progressive enhancement: all menu content is already in the HTML. This only
  * toggles collapsed states and keeps ARIA in sync. Buttons are
@@ -22,13 +23,69 @@
 		}
 	} );
 
+	// One breakpoint for the whole menu (matches custom.css): above it the
+	// desktop side-nav layout, at or below it the mobile layout.
+	var MOBILE = window.matchMedia ? window.matchMedia( '(max-width: 980px)' ) : { matches: true };
+	var REDUCED = window.matchMedia ? window.matchMedia( '(prefers-reduced-motion: reduce)' ) : { matches: false };
+
 	/*
-	 * Collapsible sections.
-	 * Each pink section band is a <button aria-expanded aria-controls> inside
-	 * the <h2> (Enter / Space work natively). Sections render expanded; a
-	 * collapsed panel gets hidden="until-found", so browser find-in-page can
-	 * still reveal it (the beforematch event re-syncs the button).
+	 * Collapsible sections — MOBILE ONLY.
+	 * The server renders each pink band as a plain <h2 data-panel>. At mobile
+	 * width the name is wrapped in a <button aria-expanded aria-controls> with
+	 * a chevron (Enter / Space work natively); on desktop the button is removed
+	 * again and every section is open. Sections start expanded; a collapsed
+	 * panel gets hidden="until-found", so browser find-in-page can still reveal
+	 * it (the beforematch event re-syncs the button).
 	 */
+	function mountSectionToggles() {
+		var heads = document.querySelectorAll( '.amigos-menu__section-title[data-panel]' );
+		for ( var i = 0; i < heads.length; i++ ) {
+			var h = heads[ i ];
+			if ( h.querySelector( '.amigos-menu__section-toggle' ) ) {
+				continue;
+			}
+			var btn = document.createElement( 'button' );
+			btn.type = 'button';
+			btn.className = 'amigos-menu__section-toggle';
+			btn.setAttribute( 'aria-expanded', 'true' );
+			btn.setAttribute( 'aria-controls', h.getAttribute( 'data-panel' ) );
+			while ( h.firstChild ) {
+				btn.appendChild( h.firstChild );
+			}
+			var chev = document.createElement( 'span' );
+			chev.className = 'amigos-menu__chevron';
+			chev.setAttribute( 'aria-hidden', 'true' );
+			btn.appendChild( chev );
+			h.appendChild( btn );
+		}
+	}
+
+	function unmountSectionToggles() {
+		var btns = document.querySelectorAll( '.amigos-menu__section-toggle' );
+		for ( var i = 0; i < btns.length; i++ ) {
+			var btn = btns[ i ];
+			var section = btn.closest( '.amigos-menu__section' );
+			setSectionOpen( section, true );
+			var chev = btn.querySelector( '.amigos-menu__chevron' );
+			if ( chev ) {
+				btn.removeChild( chev );
+			}
+			var h = btn.parentNode;
+			while ( btn.firstChild ) {
+				h.insertBefore( btn.firstChild, btn );
+			}
+			h.removeChild( btn );
+		}
+	}
+
+	function syncSectionToggles() {
+		if ( MOBILE.matches ) {
+			mountSectionToggles();
+		} else {
+			unmountSectionToggles();
+		}
+	}
+
 	function sectionToggle( section ) {
 		return section ? section.querySelector( '.amigos-menu__section-toggle' ) : null;
 	}
@@ -99,7 +156,140 @@
 	window.addEventListener( 'hashchange', function () {
 		openSectionForHash( window.location.hash );
 	} );
+	syncSectionToggles();
+	if ( MOBILE.addEventListener ) {
+		MOBILE.addEventListener( 'change', syncSectionToggles );
+	}
 	openSectionForHash( window.location.hash );
+
+	/*
+	 * Desktop side-nav (> 980px).
+	 * Clicking a link scrolls to its section (smooth unless the user prefers
+	 * reduced motion); the section's scroll-margin-top keeps the heading clear
+	 * of Avada's sticky header. Scroll-spy: an IntersectionObserver watches an
+	 * "active zone" from just below the sticky header down to 45% of the
+	 * viewport; the first section in it is the current one (aria-current).
+	 * The zone is rebuilt whenever the measured header offset changes.
+	 */
+	( function () {
+		var side = document.querySelector( '.amigos-menu__sidenav' );
+		if ( ! side || ! window.IntersectionObserver ) {
+			return;
+		}
+		var links = side.querySelectorAll( '.amigos-menu__sidenav-link' );
+		var sections = [];
+		var linkFor = {};
+		for ( var i = 0; i < links.length; i++ ) {
+			var sec = document.getElementById( links[ i ].hash.slice( 1 ) );
+			if ( sec ) {
+				sections.push( sec );
+				linkFor[ sec.id ] = links[ i ];
+			}
+		}
+		var visible = [];
+		var io = null;
+		var current = '';
+		var lockUntil = 0;
+
+		function keepLinkInView( a ) {
+			if ( side.scrollHeight <= side.clientHeight ) {
+				return;
+			}
+			var r = a.getBoundingClientRect();
+			var sr = side.getBoundingClientRect();
+			if ( r.top < sr.top + 8 || r.bottom > sr.bottom - 8 ) {
+				side.scrollTop += ( r.top - sr.top ) - ( side.clientHeight - r.height ) / 2;
+			}
+		}
+
+		function setCurrent( id ) {
+			if ( ! id || id === current ) {
+				return;
+			}
+			current = id;
+			for ( var k = 0; k < links.length; k++ ) {
+				if ( links[ k ] === linkFor[ id ] ) {
+					links[ k ].setAttribute( 'aria-current', 'true' );
+				} else {
+					links[ k ].removeAttribute( 'aria-current' );
+				}
+			}
+			keepLinkInView( linkFor[ id ] );
+		}
+
+		function pick() {
+			if ( Date.now() < lockUntil || ! visible.length ) {
+				return;
+			}
+			var inZone = sections.filter( function ( s ) {
+				return visible.indexOf( s ) !== -1;
+			} );
+			if ( ! inZone.length ) {
+				return;
+			}
+			// Page can't scroll any further: the lowest section in the zone wins
+			// (otherwise a short last section could never become current).
+			var atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+			setCurrent( ( atEnd ? inZone[ inZone.length - 1 ] : inZone[ 0 ] ).id );
+		}
+
+		function build() {
+			if ( io ) {
+				io.disconnect();
+				io = null;
+			}
+			visible = [];
+			if ( MOBILE.matches ) {
+				return;
+			}
+			var top = parseFloat( window.getComputedStyle( document.documentElement ).getPropertyValue( '--amigos-sticky-top' ) ) || 0;
+			io = new window.IntersectionObserver( function ( entries ) {
+				entries.forEach( function ( en ) {
+					var at = visible.indexOf( en.target );
+					if ( en.isIntersecting && at === -1 ) {
+						visible.push( en.target );
+					} else if ( ! en.isIntersecting && at !== -1 ) {
+						visible.splice( at, 1 );
+					}
+				} );
+				pick();
+			}, { rootMargin: '-' + Math.round( top + 16 ) + 'px 0px -55% 0px' } );
+			sections.forEach( function ( s ) {
+				io.observe( s );
+			} );
+		}
+
+		side.addEventListener( 'click', function ( e ) {
+			var a = e.target.closest ? e.target.closest( '.amigos-menu__sidenav-link' ) : null;
+			var target = a ? document.getElementById( a.hash.slice( 1 ) ) : null;
+			if ( ! target ) {
+				return;
+			}
+			e.preventDefault();
+			var smooth = ! REDUCED.matches;
+			setCurrent( target.id );
+			lockUntil = Date.now() + ( smooth ? 1500 : 100 );
+			target.scrollIntoView( { behavior: smooth ? 'smooth' : 'auto', block: 'start' } );
+			if ( window.history && window.history.pushState ) {
+				window.history.pushState( null, '', a.hash );
+			}
+			// Move keyboard focus to the section heading (no extra scroll).
+			var h = target.querySelector( '.amigos-menu__section-title' );
+			if ( h ) {
+				h.setAttribute( 'tabindex', '-1' );
+				h.focus( { preventScroll: true } );
+			}
+		} );
+		window.addEventListener( 'scrollend', function () {
+			lockUntil = 0;
+			pick();
+		} );
+		document.addEventListener( 'amigos:stickytop', build );
+		if ( MOBILE.addEventListener ) {
+			MOBILE.addEventListener( 'change', build );
+		}
+		build();
+	}() );
 
 	/*
 	 * Jump-nav scroll arrows: big prev/next buttons over the ends of the pill
@@ -112,7 +302,7 @@
 		if ( ! nav || ! prev || ! next ) {
 			return;
 		}
-		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		var reduce = REDUCED.matches;
 
 		function sync() {
 			var max = nav.scrollWidth - nav.clientWidth;
@@ -185,6 +375,8 @@
 		if ( top !== lastTop ) {
 			root.style.setProperty( '--amigos-sticky-top', top + 'px' );
 			lastTop = top;
+			// Desktop side-nav scroll-spy rebuilds its active zone from this.
+			document.dispatchEvent( new window.CustomEvent( 'amigos:stickytop' ) );
 		}
 		if ( h !== lastH ) {
 			root.style.setProperty( '--amigos-navbar-h', h + 'px' );
