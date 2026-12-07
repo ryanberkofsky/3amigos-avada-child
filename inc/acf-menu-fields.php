@@ -64,6 +64,22 @@ function avada_child_register_menu_fields() {
 							'instructions' => 'Used for in-page links (#tacos). Auto-generated from the name if left blank.',
 						),
 						array(
+							'key'           => 'field_amigos_section_category',
+							'label'         => 'Category page',
+							'name'          => 'section_category',
+							'type'          => 'select',
+							'instructions'  => 'Which menu page shows this section (Food / Drinks / Kids). Empty = Food.',
+							'choices'       => array(
+								'food'   => 'Food / Bouffe',
+								'drinks' => 'Drinks / Boissons',
+								'kids'   => 'Kids / Enfants',
+							),
+							'allow_null'    => 1,
+							'default_value' => '',
+							'return_format' => 'value',
+							'ui'            => 0,
+						),
+						array(
 							'key'   => 'field_amigos_section_desc',
 							'label' => 'Section description (optional)',
 							'name'  => 'section_description',

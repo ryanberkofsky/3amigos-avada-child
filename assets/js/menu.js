@@ -39,6 +39,10 @@
 	 */
 	function mountSectionToggles() {
 		var heads = document.querySelectorAll( '.amigos-menu__section-title[data-panel]' );
+		// A single-section page (e.g. Kids) has nothing to collapse.
+		if ( heads.length < 2 ) {
+			return;
+		}
 		for ( var i = 0; i < heads.length; i++ ) {
 			var h = heads[ i ];
 			if ( h.querySelector( '.amigos-menu__section-toggle' ) ) {

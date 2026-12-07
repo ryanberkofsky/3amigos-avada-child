@@ -5,8 +5,14 @@
  * Menu / MenuSection / MenuItem JSON-LD graph.
  *
  * Usage: place [amigos_menu] inside the Menu page content (works inside a
- * Fusion Builder column). Optional attribute id="123" to render another
- * page's menu data.
+ * Fusion Builder column). Optional attributes:
+ *   id="123"                      render another page's menu data;
+ *   category="food|drinks|kids"   only the sections assigned to that category
+ *                                 (ACF "Category page" per section; empty = food).
+ * With no id, a page that has no menu data of its own (the category child
+ * pages /menu/bouffe/ etc.) reads its parent's — the menu is edited in one place.
+ *
+ * [amigos_menu_hub] renders the Food / Drinks / Kids landing cards (/menu/).
  *
  * @package Avada_Child
  */
@@ -16,6 +22,112 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_shortcode( 'amigos_menu', 'avada_child_render_menu' );
+add_shortcode( 'amigos_menu_hub', 'avada_child_render_menu_hub' );
+
+/**
+ * Menu categories: slug => FR / EN labels and hub-card taglines.
+ */
+function avada_child_menu_categories() {
+	return array(
+		'food'   => array(
+			'fr' => array( 'Bouffe', 'Antojitos, tacos, fajitas, enchiladas, burritos, grillades, desserts et menu lunch.' ),
+			'en' => array( 'Food', 'Appetizers, tacos, fajitas, enchiladas, burritos, grills, desserts and the lunch menu.' ),
+		),
+		'drinks' => array(
+			'fr' => array( 'Boissons', 'Margaritas signature, cocktails, mojitos, sangrias, bières, tequilas et sans alcool.' ),
+			'en' => array( 'Drinks', 'Signature margaritas, cocktails, mojitos, sangrias, beer, tequila and non-alcoholic drinks.' ),
+		),
+		'kids'   => array(
+			'fr' => array( 'Enfants', 'Le menu Hola Amiguito pour les petits amigos.' ),
+			'en' => array( 'Kids', 'The Hola Amiguito menu for the little amigos.' ),
+		),
+	);
+}
+
+/**
+ * Category of one ACF section row ('' or unknown falls back to food).
+ */
+function avada_child_menu_section_category( $section ) {
+	$c = isset( $section['section_category'] ) ? (string) $section['section_category'] : '';
+	return array_key_exists( $c, avada_child_menu_categories() ) ? $c : 'food';
+}
+
+/**
+ * Anchor of one ACF section row (same rule as the renderer).
+ */
+function avada_child_menu_section_anchor( $section ) {
+	$n = isset( $section['section_name'] ) ? trim( $section['section_name'] ) : '';
+	return ! empty( $section['section_anchor'] ) ? sanitize_title( $section['section_anchor'] ) : sanitize_title( $n );
+}
+
+/**
+ * The page that holds the menu data for $page_id: itself if it has sections,
+ * otherwise its parent (category child pages read the /menu/ page's data).
+ */
+function avada_child_menu_data_post_id( $page_id ) {
+	$page_id = absint( $page_id );
+	if ( ! $page_id || (int) get_post_meta( $page_id, 'menu_sections', true ) > 0 ) {
+		return $page_id;
+	}
+	$parent = (int) wp_get_post_parent_id( $page_id );
+	return ( $parent && (int) get_post_meta( $parent, 'menu_sections', true ) > 0 ) ? $parent : $page_id;
+}
+
+/**
+ * Published category child pages of a menu data page: category => page ID.
+ * Found by the category="" attribute in their [amigos_menu] shortcode.
+ */
+function avada_child_menu_category_pages( $data_post_id ) {
+	static $cache = array();
+	$data_post_id = absint( $data_post_id );
+	if ( isset( $cache[ $data_post_id ] ) ) {
+		return $cache[ $data_post_id ];
+	}
+	$out      = array();
+	$children = get_posts(
+		array(
+			'post_type'        => 'page',
+			'post_parent'      => $data_post_id,
+			'post_status'      => 'publish',
+			'posts_per_page'   => 20,
+			'orderby'          => 'menu_order',
+			'order'            => 'ASC',
+			'suppress_filters' => true,
+		)
+	);
+	foreach ( $children as $child ) {
+		if ( preg_match( '/\[amigos_menu\s[^\]]*category=["\']?(food|drinks|kids)/', $child->post_content, $m ) && ! isset( $out[ $m[1] ] ) ) {
+			$out[ $m[1] ] = $child->ID;
+		}
+	}
+	return $cache[ $data_post_id ] = $out;
+}
+
+/**
+ * Inline script that forwards an old deep link (#anchor) whose section now
+ * lives on another category page, e.g. /menu/#tequila -> /menu/boissons/#tequila.
+ * Fragments never reach the server, so this cannot be a 301.
+ *
+ * @param int    $data_post_id Menu data page.
+ * @param array  $sections     ALL section rows of that page.
+ * @param string $current      Category shown on this page ('' = hub/all).
+ */
+function avada_child_menu_forward_script( $data_post_id, $sections, $current ) {
+	$pages = avada_child_menu_category_pages( $data_post_id );
+	$map   = array();
+	foreach ( (array) $sections as $section ) {
+		$cat    = avada_child_menu_section_category( $section );
+		$anchor = avada_child_menu_section_anchor( $section );
+		if ( '' !== $anchor && $cat !== $current && isset( $pages[ $cat ] ) ) {
+			$map[ $anchor ] = get_permalink( $pages[ $cat ] );
+		}
+	}
+	if ( ! $map ) {
+		return '';
+	}
+	return '<script>(function(m){function f(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}if(h&&Object.prototype.hasOwnProperty.call(m,h)){location.replace(m[h]+"#"+h)}}f();addEventListener("hashchange",f)})('
+		. wp_json_encode( $map, JSON_UNESCAPED_SLASHES ) . ');</script>';
+}
 
 /**
  * Default photo display mode for the HTML menu.
@@ -162,8 +274,9 @@ function avada_child_menu_echo_desc( $text, $p_class, $ul_class = '' ) {
 function avada_child_render_menu( $atts ) {
 	$atts = shortcode_atts(
 		array(
-			'id'     => 0,
-			'photos' => '', // 'inline' | 'toggle' — see avada_child_menu_photo_mode().
+			'id'       => 0,
+			'photos'   => '', // 'inline' | 'toggle' — see avada_child_menu_photo_mode().
+			'category' => '', // 'food' | 'drinks' | 'kids'; '' = every section.
 		),
 		$atts,
 		'amigos_menu'
@@ -172,9 +285,13 @@ function avada_child_render_menu( $atts ) {
 	$photo_mode = avada_child_menu_photo_mode( sanitize_key( (string) $atts['photos'] ) );
 	$is_inline  = ( 'inline' === $photo_mode );
 
-	$post_id = $atts['id'] ? absint( $atts['id'] ) : get_the_ID();
+	$page_id = (int) get_the_ID();
+	$post_id = $atts['id'] ? absint( $atts['id'] ) : avada_child_menu_data_post_id( $page_id );
 	if ( ! $post_id ) {
 		return '';
+	}
+	if ( ! $page_id ) {
+		$page_id = $post_id;
 	}
 
 	$sections = function_exists( 'get_field' ) ? get_field( 'menu_sections', $post_id ) : null;
@@ -182,9 +299,28 @@ function avada_child_render_menu( $atts ) {
 		return '';
 	}
 
+	// Optional category filter (food / drinks / kids). Unknown value = all.
+	$all_sections = $sections;
+	$category     = sanitize_key( (string) $atts['category'] );
+	if ( array_key_exists( $category, avada_child_menu_categories() ) ) {
+		$sections = array_values(
+			array_filter(
+				$sections,
+				function ( $s ) use ( $category ) {
+					return avada_child_menu_section_category( $s ) === $category;
+				}
+			)
+		);
+		if ( ! $sections ) {
+			return '';
+		}
+	} else {
+		$category = '';
+	}
+
 	$intro     = function_exists( 'get_field' ) ? (string) get_field( 'menu_intro', $post_id ) : '';
 	$diet_map  = avada_child_menu_diet_map();
-	$permalink = get_permalink( $post_id );
+	$permalink = get_permalink( $page_id ); // schema @id/url = the page being viewed
 	$currency  = 'CAD';
 	$lang      = function_exists( 'apply_filters' ) ? apply_filters( 'wpml_current_language', null ) : '';
 
@@ -203,7 +339,15 @@ function avada_child_render_menu( $atts ) {
 	}
 
 	ob_start();
-	echo '<div class="amigos-menu amigos-menu--photos-' . esc_attr( $photo_mode ) . '" itemscope itemtype="https://schema.org/Menu">';
+	// Old deep links to sections that live on another category page.
+	echo avada_child_menu_forward_script( $post_id, $all_sections, $category ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded map.
+
+	// Category pages: the page heading (the only H1) above the menu card.
+	if ( $category ) {
+		$labels = avada_child_menu_categories();
+		echo '<h1 class="amigos-page-title">' . esc_html( $labels[ $category ][ ( 'en' === $lang ) ? 'en' : 'fr' ][0] ) . '</h1>';
+	}
+	echo '<div class="amigos-menu amigos-menu--photos-' . esc_attr( $photo_mode ) . ( $category ? ' amigos-menu--' . esc_attr( $category ) : '' ) . '" itemscope itemtype="https://schema.org/Menu">';
 
 	if ( '' !== trim( $intro ) ) {
 		echo '<p class="amigos-menu__intro">' . esc_html( $intro ) . '</p>';
@@ -233,7 +377,8 @@ function avada_child_render_menu( $atts ) {
 
 	// Desktop layout (> 980px): side-nav column + content column. The top band
 	// above is hidden there by CSS, and this side-nav is hidden on mobile.
-	echo '<div class="amigos-menu__layout">';
+	// Single-section pages (e.g. Kids) have no side-nav: one full-width column.
+	echo '<div class="amigos-menu__layout' . ( count( $nav ) > 1 ? '' : ' amigos-menu__layout--single' ) . '">';
 	if ( count( $nav ) > 1 ) {
 		echo '<nav class="amigos-menu__sidenav" aria-label="' . esc_attr( $nav_label ) . '">';
 		echo '<ul class="amigos-menu__sidenav-list">';
@@ -466,7 +611,7 @@ function avada_child_render_menu( $atts ) {
 			'@context'       => 'https://schema.org',
 			'@type'          => 'Menu',
 			'@id'            => $permalink . '#menu',
-			'name'           => get_the_title( $post_id ),
+			'name'           => wp_strip_all_tags( html_entity_decode( get_the_title( $page_id ), ENT_QUOTES, 'UTF-8' ) ),
 			'url'            => $permalink,
 			'hasMenuSection' => $menu_sections_schema,
 		);
@@ -476,5 +621,63 @@ function avada_child_render_menu( $atts ) {
 		echo "\n<script type=\"application/ld+json\">" . wp_json_encode( $menu_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";
 	}
 
+	return ob_get_clean();
+}
+
+/**
+ * [amigos_menu_hub] — Food / Drinks / Kids landing cards for the /menu/ page.
+ * Each card links to its category page; ItemList JSON-LD lists the three.
+ */
+function avada_child_render_menu_hub() {
+	$page_id  = (int) get_the_ID();
+	$data_id  = avada_child_menu_data_post_id( $page_id );
+	$sections = ( $data_id && function_exists( 'get_field' ) ) ? get_field( 'menu_sections', $data_id ) : array();
+	$pages    = avada_child_menu_category_pages( $data_id );
+	if ( ! $pages ) {
+		return '';
+	}
+	$lang = apply_filters( 'wpml_current_language', null );
+	$lang = ( 'en' === $lang ) ? 'en' : 'fr';
+	$cta  = ( 'en' === $lang ) ? 'View the menu' : 'Voir le menu';
+
+	ob_start();
+	echo avada_child_menu_forward_script( $data_id, is_array( $sections ) ? $sections : array(), '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<div class="amigos-hub">';
+	echo '<h1 class="amigos-page-title">' . esc_html( ( 'en' === $lang ) ? 'Our menu' : 'Notre menu' ) . '</h1>';
+	echo '<p class="amigos-page-intro">' . esc_html( ( 'en' === $lang ) ? 'Pick a section to explore.' : 'Choisissez une section.' ) . '</p>';
+	echo '<ul class="amigos-hub__cards">';
+	$list = array();
+	$pos  = 0;
+	foreach ( avada_child_menu_categories() as $slug => $labels ) {
+		if ( empty( $pages[ $slug ] ) ) {
+			continue;
+		}
+		$url   = get_permalink( $pages[ $slug ] );
+		$title = $labels[ $lang ][0];
+		echo '<li class="amigos-hub__item">';
+		echo '<a class="amigos-hub__card amigos-hub__card--' . esc_attr( $slug ) . '" href="' . esc_url( $url ) . '">';
+		echo '<h2 class="amigos-hub__title">' . esc_html( $title ) . '</h2>';
+		echo '<span class="amigos-hub__greca" aria-hidden="true"></span>';
+		echo '<span class="amigos-hub__text">' . esc_html( $labels[ $lang ][1] ) . '</span>';
+		echo '<span class="amigos-hub__cta">' . esc_html( $cta ) . '<span aria-hidden="true"> &rarr;</span></span>';
+		echo '</a>';
+		echo '</li>';
+		$list[] = array(
+			'@type'    => 'ListItem',
+			'position' => ++$pos,
+			'name'     => wp_strip_all_tags( html_entity_decode( get_the_title( $pages[ $slug ] ), ENT_QUOTES, 'UTF-8' ) ),
+			'url'      => $url,
+		);
+	}
+	echo '</ul>';
+	echo '</div>';
+	$schema = array(
+		'@context'        => 'https://schema.org',
+		'@type'           => 'ItemList',
+		'@id'             => get_permalink( $page_id ) . '#menus',
+		'name'            => wp_strip_all_tags( html_entity_decode( get_the_title( $page_id ), ENT_QUOTES, 'UTF-8' ) ),
+		'itemListElement' => $list,
+	);
+	echo "\n<script type=\"application/ld+json\">" . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";
 	return ob_get_clean();
 }
