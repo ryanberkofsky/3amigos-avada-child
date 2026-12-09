@@ -615,11 +615,11 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	border-radius: 50%;
 	background: var(--am-teal);
 }
-/* Section-level list (under the centred italic section note): keep the list
-   left-aligned but centre the block itself. */
+/* Section-level list: the section note above it stays centred, but the list
+   itself sits flush left, in line with the dishes below. */
 .amigos-menu__section-panel > .amigos-menu__options--section {
-	display: table;
-	margin: -.9rem auto 1.5rem;
+	margin: -.9rem 0 1.5rem;
+	text-align: left;
 	color: var(--am-muted);
 	font-style: italic;
 }
