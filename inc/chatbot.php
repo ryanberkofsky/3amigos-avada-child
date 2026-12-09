@@ -78,7 +78,7 @@ function avada_child_chatbot_script( $en = false ) {
 			'id'      => 'menu',
 			'chip'    => 'Menu',
 			'keys'    => array( 'menu', 'eat', 'food', 'taco', 'vegan', 'vegetarian', 'gluten', 'allerg', 'kids', 'price' ),
-			'reply'   => 'Our full menu — tacos, fajitas, burritos, salads, desserts and drinks — is on the site with photos. Gluten-sensitive options are available on many dishes; just ask your server.',
+			'reply'   => 'Our full menu — tacos, fajitas, burritos, salads, desserts and drinks — is on the site with photos. For gluten-sensitive options, please ask our team.',
 			'actions' => array( array( 'label' => 'View the menu', 'url' => $menu_url ) ),
 		),
 		array(
@@ -124,7 +124,7 @@ function avada_child_chatbot_script( $en = false ) {
 			'id'      => 'menu',
 			'chip'    => 'Menu',
 			'keys'    => array( 'menu', 'manger', 'bouffe', 'taco', 'végé', 'vegan', 'gluten', 'allerg', 'enfant', 'prix' ),
-			'reply'   => 'Notre menu complet — tacos, fajitas, burritos, salades, desserts et boissons — est sur le site avec photos. Des options sans gluten sont offertes sur plusieurs plats; demandez à votre serveur.',
+			'reply'   => 'Notre menu complet — tacos, fajitas, burritos, salades, desserts et boissons — est sur le site avec photos. Pour les options sans gluten, demandez à notre équipe.',
 			'actions' => array( array( 'label' => 'Voir le menu', 'url' => $menu_url ) ),
 		),
 		array(
