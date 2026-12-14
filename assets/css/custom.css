@@ -662,7 +662,8 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
    One breakpoint, shared with menu.js: above 980px the top jump-nav band is
    replaced by a sticky side-nav column and every section is a plain, always
    open heading; at or below 980px nothing here applies (mobile layout). */
-.amigos-menu__sidenav { display: none; }
+.amigos-menu__sidenav,
+.amigos-menu__aside { display: none; } /* mobile: no side column or toggle */
 @media (min-width: 981px) {
 	.amigos-menu { max-width: 1320px; }     /* room for the side column */
 	.amigos-menu__navbar { display: none; } /* top band + scroll arrows */
@@ -674,22 +675,91 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	}
 	/* No side-nav (single-section page such as Kids): content spans the card. */
 	.amigos-menu__layout--single { grid-template-columns: minmax(0, 1fr); }
-	/* Same live header offset as the old sticky band (--amigos-sticky-top is
-	   measured by menu.js), plus the gap section headings land at. */
-	.amigos-menu__sidenav {
-		display: block;
+	/* The aside is the sticky white card. Same live header offset as the old
+	   sticky band (--amigos-sticky-top is measured by menu.js), plus the gap
+	   section headings land at. The nav inside it scrolls if it is too tall. */
+	.amigos-menu__aside {
+		display: flex;
+		flex-direction: column;
 		position: sticky;
 		top: calc(var(--amigos-sticky-top, 0px) + 14px);
 		max-height: calc(100vh - var(--amigos-sticky-top, 0px) - 28px);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(216, 27, 96, .45) transparent;
 		padding: .55rem;
 		background: #fff;
 		border: 1px solid var(--am-line);
 		border-radius: 14px;
 		box-shadow: 0 8px 18px -12px rgba(80, 8, 35, .45);
+	}
+	.amigos-menu__sidenav {
+		display: block;
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(216, 27, 96, .45) transparent;
+	}
+	.amigos-menu__sidenav[hidden] { display: none; }
+	/* Collapse toggle: a slim header row on the card ("Sections  <"). */
+	.amigos-menu__side-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: .5rem;
+		width: 100%;
+		margin: 0 0 .3rem;
+		padding: .3rem .45rem .3rem .7rem;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--am-teal-text);
+		font-family: "Poppins", sans-serif;
+		font-size: .72rem;
+		font-weight: 700;
+		letter-spacing: .08em;
+		line-height: 1.2;
+		text-transform: uppercase;
+		cursor: pointer;
+		-webkit-appearance: none;
+		appearance: none;
+	}
+	.amigos-menu__side-toggle[hidden] { display: none; }
+	.amigos-menu__side-toggle:hover { background: rgba(0, 137, 123, .08); }
+	.amigos-menu__side-toggle:focus-visible {
+		outline: 3px solid var(--am-teal);
+		outline-offset: 2px;
+	}
+	/* Chevron: points left (collapse) when open, right (reopen) when closed. */
+	.amigos-menu__side-toggle-chev {
+		flex: none;
+		width: 8px;
+		height: 8px;
+		margin-right: 4px;
+		border-left: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
+		transform: rotate(45deg);
+		transition: transform .2s ease;
+	}
+	/* Collapsed: the column shrinks to a slim vertical tab and the content
+	   takes the rest of the width. */
+	.amigos-menu__layout.is-side-collapsed {
+		grid-template-columns: 44px minmax(0, 1fr);
+	}
+	.is-side-collapsed .amigos-menu__aside { padding: .35rem 0; }
+	.is-side-collapsed .amigos-menu__side-toggle {
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+		gap: .6rem;
+		margin: 0;
+		padding: .6rem 0;
+	}
+	.is-side-collapsed .amigos-menu__side-toggle-label {
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+	}
+	.is-side-collapsed .amigos-menu__side-toggle-chev {
+		margin: 0;
+		transform: rotate(-135deg);
 	}
 	.amigos-menu__sidenav-list {
 		list-style: none;
@@ -737,7 +807,8 @@ body.fusion-sticky-header .amigos-menu__navbar { top: var(--amigos-sticky-top, 1
 	}
 }
 @media (min-width: 981px) and (prefers-reduced-motion: reduce) {
-	.amigos-menu__sidenav-link { transition: none; }
+	.amigos-menu__sidenav-link,
+	.amigos-menu__side-toggle-chev { transition: none; }
 }
 
 /* ---------- Location page ([amigos_location]) ----------

@@ -293,6 +293,60 @@
 			MOBILE.addEventListener( 'change', build );
 		}
 		build();
+
+		/*
+		 * Collapse toggle (desktop only; the whole aside is hidden on mobile).
+		 * Expanded by default. Collapsed hides the nav and narrows the column
+		 * to a slim tab (CSS: .is-side-collapsed). The choice is remembered per
+		 * browser; an inline script in the markup applies a saved "collapsed"
+		 * before first paint, and this syncs the button and nav to it.
+		 * Scroll-spy keeps running while collapsed, so on reopen the current
+		 * section is already highlighted; it is scrolled into view.
+		 */
+		var toggle = document.querySelector( '.amigos-menu__side-toggle' );
+		var layout = side.closest ? side.closest( '.amigos-menu__layout' ) : null;
+		if ( toggle && layout ) {
+			var KEY = 'amigosSidenav';
+			var applyState = function ( collapsed ) {
+				layout.classList.toggle( 'is-side-collapsed', collapsed );
+				toggle.setAttribute( 'aria-expanded', collapsed ? 'false' : 'true' );
+				side.hidden = collapsed;
+			};
+			applyState( layout.classList.contains( 'is-side-collapsed' ) );
+			toggle.hidden = false;
+			toggle.addEventListener( 'click', function () {
+				var collapse = toggle.getAttribute( 'aria-expanded' ) === 'true';
+				// The content column changes width, so text reflows. Keep the
+				// reader's place: pin the first section still on screen to the
+				// same spot before and after the change.
+				var top = parseFloat( window.getComputedStyle( document.documentElement ).getPropertyValue( '--amigos-sticky-top' ) ) || 0;
+				var anchor = null;
+				for ( var s = 0; s < sections.length; s++ ) {
+					if ( sections[ s ].getBoundingClientRect().bottom > top + 16 ) {
+						anchor = sections[ s ];
+						break;
+					}
+				}
+				var before = anchor ? anchor.getBoundingClientRect().top : 0;
+				var frac = anchor ? ( top + 16 - before ) / Math.max( 1, anchor.offsetHeight ) : 0;
+				applyState( collapse );
+				if ( anchor ) {
+					lockUntil = Date.now() + 200;
+					var r = anchor.getBoundingClientRect();
+					// Inside the section: keep the same relative position in it.
+					var want = before < top + 16 ? top + 16 - frac * anchor.offsetHeight : before;
+					window.scrollBy( { top: r.top - want, behavior: 'instant' } );
+				}
+				try {
+					window.localStorage.setItem( KEY, collapse ? 'collapsed' : 'expanded' );
+				} catch ( err ) {}
+				if ( ! collapse && current && linkFor[ current ] ) {
+					keepLinkInView( linkFor[ current ] );
+				}
+				// Column width changed: let anything measuring layout re-run.
+				window.dispatchEvent( new Event( 'resize' ) );
+			} );
+		}
 	}() );
 
 	/*

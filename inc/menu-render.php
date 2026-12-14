@@ -380,13 +380,25 @@ function avada_child_render_menu( $atts ) {
 	// Single-section pages (e.g. Kids) have no side-nav: one full-width column.
 	echo '<div class="amigos-menu__layout' . ( count( $nav ) > 1 ? '' : ' amigos-menu__layout--single' ) . '">';
 	if ( count( $nav ) > 1 ) {
-		echo '<nav class="amigos-menu__sidenav" aria-label="' . esc_attr( $nav_label ) . '">';
+		// The aside is the sticky card; it holds the collapse toggle (desktop
+		// only, revealed by menu.js, so it never shows without JS) and the nav.
+		// Collapsed, the nav is hidden and the toggle stays as a slim tab.
+		$side_id = 'amigos-sidenav';
+		echo '<div class="amigos-menu__aside">';
+		echo '<button type="button" class="amigos-menu__side-toggle" aria-expanded="true" aria-controls="' . esc_attr( $side_id ) . '" hidden>';
+		echo '<span class="amigos-menu__side-toggle-label">Sections</span><span class="amigos-menu__side-toggle-chev" aria-hidden="true"></span>';
+		echo '</button>';
+		echo '<nav id="' . esc_attr( $side_id ) . '" class="amigos-menu__sidenav" aria-label="' . esc_attr( $nav_label ) . '">';
 		echo '<ul class="amigos-menu__sidenav-list">';
 		foreach ( $nav as $n ) {
 			echo '<li><a class="amigos-menu__sidenav-link" href="#' . esc_attr( $n['anchor'] ) . '">' . esc_html( $n['name'] ) . '</a></li>';
 		}
 		echo '</ul>';
 		echo '</nav>';
+		echo '</div>';
+		// Apply a saved "collapsed" choice before first paint (no layout jump).
+		// The class only has an effect inside the desktop media query.
+		echo '<script>try{if(localStorage.getItem("amigosSidenav")==="collapsed"){document.currentScript.parentNode.classList.add("is-side-collapsed");}}catch(e){}</script>';
 	}
 	echo '<div class="amigos-menu__content">';
 
